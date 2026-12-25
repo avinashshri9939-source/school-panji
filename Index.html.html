@@ -1,0 +1,2671 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>विद्यालय पंजी प्रबंधन पोर्टल — शिक्षा विभाग, बिहार सरकार</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas:
+        radial-gradient(circle at 8% 12%, rgba(99, 102, 241, 0.14) 0%, transparent 36%),
+        radial-gradient(circle at 92% 8%, rgba(16, 185, 129, 0.13) 0%, transparent 34%),
+        radial-gradient(circle at 84% 88%, rgba(245, 158, 11, 0.10) 0%, transparent 34%),
+        linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #f1f5f9 100%);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      background: var(--bg-canvas);
+      background-attachment: fixed;
+      min-height: 100vh;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* डीप रॉयल इंडिगो हीरो हेडर */
+    .hero-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+      box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.45);
+    }
+
+    /* ग्लासमॉर्फिज्म कार्ड्स एवं एलिवेशन */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow:
+        0 10px 30px -12px rgba(15, 23, 42, 0.10),
+        0 2px 8px -2px rgba(15, 23, 42, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .hover-lift {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+    }
+    .hover-lift:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 34px -14px rgba(30, 27, 75, 0.18), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+    }
+
+    /* टैब बटन */
+    .tab-pill {
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tab-pill:hover { transform: translateY(-1px); }
+
+    /* आधुनिक स्टीकी ग्रिड तालिका */
+    .grid-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+    }
+    .grid-table th, .grid-table td {
+      border-right: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0.78rem 0.88rem;
+      vertical-align: middle;
+    }
+    .grid-table th:first-child, .grid-table td:first-child {
+      border-left: 1px solid #e2e8f0;
+    }
+    .grid-table thead th {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      color: #f8fafc;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      position: sticky;
+      top: 0;
+      z-index: 6;
+      border-top: 1px solid #0f172a;
+      white-space: nowrap;
+      font-size: 0.76rem;
+    }
+    .grid-table tbody tr:nth-child(even) {
+      background-color: rgba(248, 250, 252, 0.9);
+    }
+    .grid-table tbody tr {
+      transition: background-color 0.15s ease;
+    }
+    .grid-table tbody tr:hover {
+      background-color: #eef2ff;
+    }
+
+    /* एनिमेटेड प्रोग्रेस बार */
+    .progress-fill {
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* कस्टम स्क्रॉलबार */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #6366f1, #4f46e5); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4338ca; }
+
+    /* फेड-इन एनीमेशन */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeInUp 0.28s ease-out both; }
+
+    /* लाइव पल्स डॉट */
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .pulse-dot { animation: pulseDot 1.8s infinite ease-in-out; }
+
+    /* प्रिंट / PDF */
+    @media print {
+      body * { visibility: hidden !important; }
+      #printArea, #printArea * { visibility: visible !important; }
+      #printArea {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        padding: 18px !important;
+        display: block !important;
+      }
+      table { border-collapse: collapse !important; width: 100% !important; }
+      th, td {
+        border: 1px solid #334155 !important;
+        padding: 6px 8px !important;
+        font-size: 11px !important;
+      }
+      thead th { background: #f1f5f9 !important; color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- डीप रॉयल इंडिगो हीरो हेडर -->
+  <header class="hero-header sticky top-0 z-30 text-white">
+    <div class="h-1 w-full bg-gradient-to-r from-emerald-400 via-sky-400 via-indigo-400 to-rose-400"></div>
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-3.5 pb-2 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-indigo-500 text-white flex items-center justify-center shadow-lg shadow-indigo-950/50 ring-2 ring-white/25 text-xl sm:text-2xl shrink-0">
+          📘
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-white leading-tight drop-shadow-sm">
+            विद्यालय पंजी प्रबंधन पोर्टल
+          </h1>
+          <p class="text-xs sm:text-sm font-medium text-indigo-200 tracking-wide mt-0.5">
+            शिक्षा विभाग, बिहार सरकार
+          </p>
+        </div>
+      </div>
+
+      <!-- हेडर लाइव सिंक स्टेटस बैज -->
+      <div id="headerSyncBadge" onclick="openSyncModal()" title="क्लाउड लाइव सिंक सेटिंग्स खोलें" class="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-[11px] sm:text-xs font-semibold text-indigo-100 backdrop-blur-sm transition">
+        <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-sky-400 pulse-dot"></span>
+        <span id="headerSyncText">लोकल लाइव सिंक चालू</span>
+      </div>
+    </div>
+
+    <!-- 5 पिल-शेप भूमिका टैब + लाइव सिंक बटन -->
+    <div class="max-w-7xl mx-auto px-2 sm:px-6 pb-3.5 pt-1 flex flex-wrap items-center justify-center gap-2">
+      <div id="tabBar" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5"></div>
+      <button type="button" onclick="openSyncModal()" class="tab-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-cyan-500/30 to-indigo-500/30 hover:from-cyan-500/45 hover:to-indigo-500/45 text-white border border-cyan-300/40 backdrop-blur-sm flex items-center gap-1.5 shadow-sm">
+        <span>⚡</span><span>लाइव सिंक</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- मुख्य ऐप कंटेनर -->
+  <main id="appRoot" class="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-7"></main>
+
+  <!-- टोस्ट संदेश -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-2xl shadow-2xl text-white text-sm font-semibold transition-all"></div>
+
+  <!-- 1. विवरण मोडल -->
+  <div id="detailModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/65 backdrop-blur-md p-3">
+    <div class="bg-white w-full max-w-4xl max-h-[90vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in">
+      <div class="px-5 py-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between">
+        <h3 id="detailModalTitle" class="text-base sm:text-lg font-bold">विद्यालय पंजी विवरण</h3>
+        <button type="button" onclick="closeModal('detailModal')" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold transition">✕</button>
+      </div>
+      <div id="detailModalBody" class="p-4 sm:p-6 overflow-y-auto flex-1"></div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-end gap-2">
+        <button type="button" onclick="printCurrentDetail()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-bold shadow-sm transition">🖨️ PDF प्रिंट</button>
+        <button type="button" onclick="closeModal('detailModal')" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold transition">बंद करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. ग्लोबल एडिट मोडल -->
+  <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-md p-3">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in">
+      <div class="px-5 py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-bold">✏️ विद्यालय विवरण संशोधित करें</h3>
+        <button type="button" onclick="closeModal('editModal')" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold transition">✕</button>
+      </div>
+      <form onsubmit="saveGlobalEdit(event)" class="p-5 space-y-3">
+        <input id="editSchoolIdx" type="hidden" />
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">स्कूल का नाम</label>
+          <input id="editName" type="text" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">स्कूल UDISE कोड</label>
+            <input id="editUdise" type="text" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">विद्यालय का प्रकार</label>
+            <select id="editType" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+              <option value="प्राथमिक">प्राथमिक</option>
+              <option value="मध्य">मध्य</option>
+              <option value="माध्यमिक">माध्यमिक</option>
+              <option value="उच्च माध्यमिक">उच्च माध्यमिक</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">CRC का नाम</label>
+            <input id="editCrc" type="text" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">CRC UDISE कोड</label>
+            <input id="editCrcUdise" type="text" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">जिला</label>
+            <select id="editDistrict" onchange="populateEditBlocks('')" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">प्रखंड</label>
+            <select id="editBlock" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none"></select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeModal('editModal')" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold transition">रद्द करें</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-sm font-bold shadow-sm transition">💾 अपडेट करें</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. पंजी फॉर्मेट मोडल (Editable, Copyable, Print-ready + Review/Reject Remark) -->
+  <div id="formatModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-md p-3">
+    <div class="bg-white w-full max-w-4xl max-h-[92vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in">
+      <div class="px-5 py-4 bg-gradient-to-r from-emerald-700 via-teal-700 to-cyan-700 text-white flex items-center justify-between">
+        <div>
+          <h3 id="formatModalTitle" class="text-base sm:text-lg font-bold">📝 पंजी फॉर्मेट</h3>
+          <p id="formatModalSub" class="text-xs text-emerald-100 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeModal('formatModal')" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold transition">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 bg-slate-50 space-y-3">
+        <!-- पिछला रिजेक्ट/सत्यापन रिमार्क (यदि हो) -->
+        <div id="formatRemarkBanner" class="hidden rounded-2xl p-3 text-xs sm:text-sm font-semibold border"></div>
+
+        <textarea id="formatTextarea" rows="17" class="w-full p-4 border border-slate-300 rounded-2xl text-xs sm:text-sm leading-relaxed bg-white shadow-inner focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono whitespace-pre overflow-x-auto"></textarea>
+
+        <!-- CRC / प्रखंड / जिला / एडमिन हेतु समीक्षा व रिमार्क बॉक्स -->
+        <div id="formatReviewBox" class="hidden rounded-2xl bg-white border border-slate-200 p-4 space-y-2.5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs sm:text-sm font-bold text-slate-800">सत्यापन / रिजेक्ट हेतु रिमार्क (टिप्पणी)</label>
+            <span id="formatReadOnlyBadge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">🔒 केवल देखने योग्य (Read-Only)</span>
+          </div>
+          <textarea id="formatReviewRemark" rows="2" placeholder="सत्यापन या रिजेक्ट का कारण/टिप्पणी लिखें..." class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+          <div class="flex flex-wrap gap-2 justify-end">
+            <button type="button" onclick="reviewCurrentRegister('rejected')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">❌ रिजेक्ट करें</button>
+            <button type="button" onclick="reviewCurrentRegister('verified')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">✅ सत्यापित करें</button>
+          </div>
+        </div>
+      </div>
+      <div class="px-4 sm:px-5 py-3.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <button id="formatResetBtn" type="button" onclick="resetCurrentFormat()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition">🔄 डिफ़ॉल्ट फॉर्मेट</button>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="copyCurrentFormat()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">📋 कॉपी करें</button>
+          <button id="formatSaveBtn" type="button" onclick="saveCurrentFormat()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">💾 सेव करें</button>
+          <button type="button" onclick="printCurrentFormat()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">🖨️ PDF प्रिंट</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. क्लाउड लाइव सिंक मोडल (Google Apps Script + Firebase Realtime Database) -->
+  <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-md p-3">
+    <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in">
+      <div class="px-5 py-4 bg-gradient-to-r from-indigo-700 via-blue-700 to-cyan-700 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">⚡ लाइव सिंक / क्लाउड सिंक</h3>
+          <p class="text-xs text-blue-100 mt-0.5">Google Apps Script या Firebase Realtime DB से सभी मोबाइल व लैपटॉप को जोड़ें</p>
+        </div>
+        <button type="button" onclick="closeModal('syncModal')" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold transition">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 bg-slate-50">
+        <!-- मुख्य लाइव सिंक कार्ड -->
+        <div class="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-2xl border border-indigo-200 p-4 space-y-3 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-sm font-extrabold text-indigo-900 flex items-center gap-1.5">☁️ क्लाउड कनेक्शन स्थिति</h4>
+            <span id="liveSyncStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200">🔄 लोकल टैब लाइव सिंक चालू</span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 bg-white/80 px-3 py-2 rounded-xl border border-indigo-100">
+            <span>प्रदाता प्रकार: <b id="cloudProviderLabel" class="text-indigo-800">लोकल मोड</b></span>
+            <span>अंतिम सिंक: <b id="lastSyncTimeLabel" class="text-slate-800">अभी नहीं</b></span>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+              Google Apps Script Web App URL (<code class="text-indigo-700">/exec</code>) या Firebase Realtime DB URL (<code class="text-indigo-700">.json</code>)
+            </label>
+            <input id="cloudSyncUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec  या  https://...firebaseio.com/portal.json" class="w-full px-3.5 py-2.5 border border-indigo-300 rounded-xl text-xs font-mono bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="saveCloudSyncUrl()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">🔗 कनेक्ट व लाइव सिंक चालू करें</button>
+            <button type="button" onclick="syncNowBoth()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">🔄 अभी सिंक करें (Pull/Push)</button>
+            <button type="button" onclick="disconnectCloudSync()" class="px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-200 text-xs font-bold transition">डिस्कनेक्ट करें</button>
+          </div>
+        </div>
+
+        <!-- शेयर लिंक बॉक्स -->
+        <div class="bg-white rounded-2xl border border-emerald-200 p-4 space-y-2.5 shadow-sm">
+          <h4 class="text-sm font-extrabold text-emerald-900">🔗 सभी डिवाइस के लिए ऑटो-कनेक्ट शेयर लिंक</h4>
+          <p class="text-xs text-slate-600">
+            इस लिंक को WhatsApp या ईमेल से किसी भी शिक्षक/CRC/प्रखंड/जिला को भेजें। जैसे ही वे इस लिंक को खोलेंगे, उनका मोबाइल या लैपटॉप <b>बिना किसी सेटिंग के अपने-आप लाइव सिंक से जुड़ जाएगा</b>।
+          </p>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">ऑनलाइन होस्ट किया गया पोर्टल URL (Netlify / GitHub Pages — यदि लोकल/प्रिव्यू में हैं)</label>
+            <input id="publicPortalUrlInput" type="url" oninput="savePublicPortalUrl()" placeholder="उदाहरण: https://your-portal.netlify.app/" class="w-full px-3 py-2 border border-emerald-200 rounded-xl text-xs font-mono bg-emerald-50/40 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+          <div id="qrLocalWarning" class="hidden rounded-xl bg-amber-50 border border-amber-300 text-amber-900 px-3 py-2 text-[11px] font-semibold">
+            ⚠️ यह पोर्टल अभी लोकल/प्रिव्यू मोड में है। दूसरे मोबाइल पर QR लिंक खोलने के लिए पहले <b>portal.html</b> को <b>Netlify Drop</b> या <b>GitHub Pages</b> पर होस्ट करें और उसका लिंक ऊपर डालें।
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="shareLinkPreview" type="text" readonly placeholder="पहले ऊपर Cloud URL कनेक्ट करें..." class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono bg-slate-50 text-slate-700" />
+            <button type="button" onclick="copyShareableCloudLink()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold shadow-sm transition shrink-0">
+              🔗 सभी डिवाइस के लिए शेयर लिंक कॉपी करें
+            </button>
+          </div>
+
+          <!-- QR Code Generator Section -->
+          <div class="pt-2 border-t border-emerald-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div id="shareQrBox" class="w-28 h-28 rounded-2xl bg-white border border-slate-200 p-1.5 flex items-center justify-center shadow-inner shrink-0 overflow-hidden">
+                <span class="text-[10px] text-slate-400 text-center font-semibold">QR उपलब्ध नहीं</span>
+              </div>
+              <div class="space-y-1">
+                <p class="text-xs font-extrabold text-slate-800">📱 मोबाइल QR कोड (स्कैन योग्य)</p>
+                <p id="shareQrStatus" class="text-[11px] text-slate-500">शेयर लिंक तैयार होने पर असली QR कोड स्वतः बनेगा।</p>
+              </div>
+            </div>
+            <button type="button" onclick="downloadShareQrPng()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-bold shadow-sm transition shrink-0">
+              QR डाउनलोड करें (PNG)
+            </button>
+          </div>
+        </div>
+
+        <!-- संक्षिप्त जानकारी -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 text-xs text-slate-600 space-y-1.5">
+          <p class="font-bold text-slate-800">ℹ️ यह लाइव सिंक कैसे काम करता है?</p>
+          <ul class="list-disc list-inside space-y-1">
+            <li><b>Google Apps Script (<code class="text-indigo-700">/exec</code>):</b> <code class="bg-slate-100 px-1 rounded">POST (text/plain)</code> और <code class="bg-slate-100 px-1 rounded">GET</code> के ज़रिए CORS त्रुटि के बिना रियल-टाइम डेटा सुरक्षित रखता है।</li>
+            <li><b>Firebase (<code class="text-indigo-700">.json</code>):</b> <code class="bg-slate-100 px-1 rounded">PUT</code> और <code class="bg-slate-100 px-1 rounded">GET</code> से तुरंत डेटा अपडेट करता है।</li>
+            <li><b>ऑटो-सिंक:</b> प्रत्येक बदलाव तुरंत क्लाउड पर भेजा जाता है और हर <b>10 सेकंड</b> में नया डेटा अपने-आप प्राप्त (Pull) होता है।</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. नई पंजी जोड़ने का मोडल (सभी टैब हेतु) -->
+  <div id="addRegModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-md p-3">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in">
+      <div class="px-5 py-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-bold">➕ नई पंजी जोड़ें</h3>
+        <button type="button" onclick="closeModal('addRegModal')" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold transition">✕</button>
+      </div>
+      <form onsubmit="saveNewRegister(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">विद्यालय चुनें</label>
+          <select id="addRegSchoolSelect" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">नई पंजी का नाम</label>
+          <input id="addRegNameInput" type="text" required placeholder="नई पंजी का नाम लिखें" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">श्रेणी</label>
+          <select id="addRegCategorySelect" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            <option value="अनिवार्य पंजियाँ">अनिवार्य पंजियाँ</option>
+            <option value="क्लब एवं मंच">क्लब एवं मंच</option>
+            <option value="स्टॉक व पुस्तकालय">स्टॉक व पुस्तकालय</option>
+            <option value="अन्य">अन्य</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closeModal('addRegModal')" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold transition">रद्द करें</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-sm font-bold shadow-sm transition">➕ पंजी जोड़ें</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- प्रिंट एरिया -->
+  <div id="printArea" class="hidden"></div>
+
+  <script>
+    // ====================================================
+    // 1. बिहार के सभी 38 जिले एवं प्रखंड (LGD/UDISE कोड)
+    // ====================================================
+    const BIHAR_DISTRICTS = [
+      { code: "1001", name: "पश्चिमी चंपारण", en: "West Champaran", blocks: ["बेतिया", "चनपटिया", "लौरिया", "मझौलिया", "नौतन", "बैरिया", "योगापट्टी", "बगहा-1", "बगहा-2", "मधुबनी", "पिपरासी", "ठकराहा", "भितहा", "नरकटियागंज", "रामनगर", "गौनाहा", "मैनाटाड़", "सिकटा"] },
+      { code: "1002", name: "पूर्वी चंपारण", en: "East Champaran", blocks: ["मोतिहारी", "तुरकौलिया", "सुगौली", "बंजरिया", "पीपराकोठी", "कोटवा", "अरेराज", "पहाड़पुर", "हरसिद्धि", "संग्रामपुर", "चकिया", "कल्याणपुर", "केसरिया", "मेहसी", "मधुबन", "तेतरिया", "पकड़ीदयाल", "फेनहारा", "पताही", "चिरैया", "ढाका", "घोड़ासहन", "रक्सौल", "आदापुर", "छौड़ादानो", "रामगढ़वा"] },
+      { code: "1003", name: "शिवहर", en: "Sheohar", blocks: ["शिवहर", "पिपराही", "पुरनहिया", "तरियानी", "डुमरी कटसरी"] },
+      { code: "1004", name: "सीतामढ़ी", en: "Sitamarhi", blocks: ["डुमरा", "रीगा", "बथनाहा", "मेजरगंज", "सुप्पी", "बैरगनिया", "सोनबरसा", "परिहार", "बेलसंड", "परसौनी", "रुन्नीसैदपुर", "पुपरी", "नानपुर", "बोखड़ा", "बाजपट्टी", "सुरसंड", "चोरौत"] },
+      { code: "1005", name: "मधुबनी", en: "Madhubani", blocks: ["रहिका", "पंडौल", "राजनगर", "कलुआही", "खजौली", "बाबूबरही", "बेनीपट्टी", "बिस्फी", "हरलाखी", "मधवापुर", "जयनगर", "लदनिया", "बासोपट्टी", "झंझारपुर", "लखनौर", "मधेपुर", "अंधराठाढ़ी", "फुलपरास", "घोघरडीहा", "लौकही", "खुतौना"] },
+      { code: "1006", name: "सुपौल", en: "Supaul", blocks: ["सुपौल", "किशनपुर", "सरायगढ़ भपटियाही", "पिपरा", "त्रिवेणीगंज", "छातापुर", "प्रतापगंज", "राघोपुर", "निर्मली", "मरौना", "बसंतपुर"] },
+      { code: "1007", name: "अररिया", en: "Araria", blocks: ["अररिया", "जोकीहाट", "पलासी", "सिकटी", "कुर्साकांटा", "फारबिसगंज", "नरपतगंज", "रानीगंज", "भरगामा"] },
+      { code: "1008", name: "किशनगंज", en: "Kishanganj", blocks: ["किशनगंज", "कोचाधामन", "बहादुरगंज", "दिघलबैंक", "टेढ़ागाछ", "ठाकुरगंज", "पोठिया"] },
+      { code: "1009", name: "पूर्णिया", en: "Purnia", blocks: ["पूर्णिया पूर्व", "कृत्यानंद नगर", "कसबा", "जलालगढ़", "श्रीनगर", "बनमनखी", "धमदाहा", "भवानीपुर", "रूपौली", "बड़हरा कोठी", "अमौर", "बैसा", "बायसी", "डगरूआ"] },
+      { code: "1010", name: "कटिहार", en: "Katihar", blocks: ["कटिहार", "हसनगंज", "डंडखोरा", "मनसाही", "कोढ़ा", "फलका", "समेली", "बरारी", "कुर्सेला", "मनिहारी", "अमदाबाद", "बारसोई", "आजमनगर", "बलरामपुर", "कदवा", "प्राणपुर"] },
+      { code: "1011", name: "मधेपुरा", en: "Madhepura", blocks: ["मधेपुरा", "घैलाढ़", "गम्हरिया", "सिंहेश्वर", "शंकरपुर", "कुमारखंड", "मुरलीगंज", "उदाकिशुनगंज", "बिहारीगंज", "ग्वालपाड़ा", "आलमनगर", "पुरैनी", "चौसा"] },
+      { code: "1012", name: "सहरसा", en: "Saharsa", blocks: ["कहरा", "सौर बाजार", "पतरघट", "महिषी", "नौहट्टा", "सत्तर कटैया", "सोनबरसा", "सिमरी बख्तियारपुर", "सलखुआ", "बनमा इटहरी"] },
+      { code: "1018", name: "वैशाली", en: "Vaishali", blocks: ["हाजीपुर", "बिदुपुर", "देसरी", "सहदेई बुजुर्ग", "महनार", "पटेढ़ी बेलसर", "लालगंज", "भगवानपुर", "गोरौल", "चेहराकलां", "पातेपुर", "जंदाहा", "महुआ", "राजापाकर", "राघोपुर", "वैशाली"] }
+    ];
+
+    const BLOCK_EN_MAP = {
+      "हाजीपुर": "HAJIPUR", "बिदुपुर": "BIDUPUR", "देसरी": "DESARI", "सहदेई बुजुर्ग": "SAHDEI BUZURG",
+      "महनार": "MAHNAR", "पटेढ़ी बेलसर": "PATEHRI BELSAR", "लालगंज": "LALGANJ", "भगवानपुर": "BHAGWANPUR",
+      "गोरौल": "GORAUL", "चेहराकलां": "CHEHRAKALA", "पातेपुर": "PATEPUR", "जंदाहा": "JANDAHA",
+      "महुआ": "MAHUA", "राजापाकर": "RAJAPAKAR", "राघोपुर": "RAGHOPUR", "वैशाली": "VAISHALI"
+    };
+
+    function distLabel(dOrName) {
+      const obj = typeof dOrName === "string"
+        ? BIHAR_DISTRICTS.find(d => d.name === dOrName)
+        : dOrName;
+      if (obj && obj.en) return obj.en.toUpperCase();
+      return String(dOrName || "").toUpperCase();
+    }
+
+    // असली स्कैन होने योग्य QR कोड जनरेटर (qrcodejs)
+    function renderShareQrCode(shareUrl) {
+      const box = document.getElementById("shareQrBox");
+      const status = document.getElementById("shareQrStatus");
+      if (!box) return;
+
+      box.innerHTML = "";
+      if (!shareUrl) {
+        box.innerHTML = `<span class="text-[10px] text-slate-400 text-center font-semibold">QR उपलब्ध नहीं</span>`;
+        if (status) status.textContent = "शेयर लिंक तैयार होने पर असली QR कोड स्वतः बनेगा।";
+        return;
+      }
+
+      if (typeof QRCode !== "undefined") {
+        try {
+          new QRCode(box, {
+            text: shareUrl,
+            width: 96,
+            height: 96,
+            colorDark: "#0f172a",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+          if (status) status.textContent = "असली QR कोड तैयार है — किसी भी मोबाइल से स्कैन करें।";
+          return;
+        } catch (e) {
+          console.warn("QRCode error:", e);
+        }
+      }
+
+      const fallbackImg = document.createElement("img");
+      fallbackImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(shareUrl)}`;
+      fallbackImg.alt = "Live Sync QR Code";
+      fallbackImg.className = "w-full h-full object-contain";
+      box.appendChild(fallbackImg);
+      if (status) status.textContent = "मोबाइल से स्कैन या PNG डाउनलोड करें।";
+    }
+
+    function downloadShareQrPng() {
+      const url = localStorage.getItem(CLOUD_URL_KEY) || "";
+      if (!url) return showToast("पहले ऊपर Cloud URL कनेक्ट करें", "warn");
+      const base = window.location.href.split("?")[0].split("#")[0];
+      const shareUrl = `${base}?cloud=${encodeURIComponent(url)}`;
+      const box = document.getElementById("shareQrBox");
+      if (!box || !box.querySelector("canvas, img")) {
+        renderShareQrCode(shareUrl);
+      }
+
+      const canvas = box ? box.querySelector("canvas") : null;
+      if (canvas) {
+        try {
+          const link = document.createElement("a");
+          link.download = "portal-live-sync-qr.png";
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+          showToast("QR कोड (PNG) डाउनलोड हो गया!", "success");
+          return;
+        } catch (e) {}
+      }
+
+      const img = box ? box.querySelector("img") : null;
+      if (img && img.src) {
+        const link = document.createElement("a");
+        link.download = "portal-live-sync-qr.png";
+        link.href = img.src;
+        link.target = "_blank";
+        link.click();
+        showToast("QR कोड डाउनलोड/ओपन हो गया!", "success");
+        return;
+      }
+
+      showToast("QR कोड तैयार नहीं हो सका, कृपया पुनः प्रयास करें", "warn");
+    }
+
+    function blockLabel(name) {
+      const en = BLOCK_EN_MAP[name];
+      return en ? en.toUpperCase() : String(name || "").toUpperCase();
+    }
+
+    // ====================================================
+    // 2. पंजी परिभाषाएँ एवं श्रेणियाँ (17+ पंजियाँ)
+    // ====================================================
+    const REGISTER_DEFINITIONS = {
+      "प्राथमिक": [
+        "ECO CLUB", "Youth Club", "PTM", "सुरक्षित शनिवार",
+        "बाल संसद", "VSS", "स्टॉक पंजी (GOB/SSA)", "अवकाश पंजी"
+      ],
+      "मध्य": [
+        "ECO CLUB", "Youth Club", "PTM", "सुरक्षित शनिवार",
+        "बाल संसद", "VSS", "स्टॉक पंजी (GOB/SSA)", "अवकाश पंजी",
+        "आदेश पंजी", "मीना मंच", "किशोरी मंच", "विज्ञान क्लब",
+        "गणित क्लब", "पुस्तकालय", "निर्गत पंजी", "स्टॉक पंजी"
+      ],
+      "माध्यमिक": [
+        "ECO CLUB", "Youth Club", "PTM", "सुरक्षित शनिवार",
+        "बाल संसद", "VSS", "स्टॉक पंजी (GOB/SSA)", "अवकाश पंजी",
+        "आदेश पंजी", "मीना मंच", "किशोरी मंच", "विज्ञान क्लब",
+        "मैथ क्लब", "पुस्तकालय", "निर्गत पंजी", "कैटलॉग पंजी"
+      ],
+      "उच्च माध्यमिक": [
+        "ECO CLUB", "Youth Club", "PTM", "सुरक्षित शनिवार",
+        "बाल संसद", "VSS", "स्टॉक पंजी (GOB/SSA)", "अवकाश पंजी",
+        "आदेश पंजी", "मीना मंच", "किशोरी मंच", "विज्ञान क्लब",
+        "मैथ क्लब", "पुस्तकालय", "निर्गत पंजी", "कैटलॉग पंजी"
+      ]
+    };
+
+    const REGISTER_CATEGORIES = {
+      "अवकाश पंजी": "अनिवार्य पंजियाँ",
+      "आदेश पंजी": "अनिवार्य पंजियाँ",
+      "सुरक्षित शनिवार": "अनिवार्य पंजियाँ",
+      "PTM": "अनिवार्य पंजियाँ",
+      "VSS": "अनिवार्य पंजियाँ",
+      "ECO CLUB": "क्लब एवं मंच",
+      "Youth Club": "क्लब एवं मंच",
+      "बाल संसद": "क्लब एवं मंच",
+      "मीना मंच": "क्लब एवं मंच",
+      "किशोरी मंच": "क्लब एवं मंच",
+      "विज्ञान क्लब": "क्लब एवं मंच",
+      "गणित क्लब": "क्लब एवं मंच",
+      "मैथ क्लब": "क्लब एवं मंच",
+      "स्टॉक पंजी (GOB/SSA)": "स्टॉक व पुस्तकालय",
+      "स्टॉक पंजी": "स्टॉक व पुस्तकालय",
+      "पुस्तकालय": "स्टॉक व पुस्तकालय",
+      "निर्गत पंजी": "स्टॉक व पुस्तकालय",
+      "कैटलॉग पंजी": "स्टॉक व पुस्तकालय"
+    };
+
+    function ensureSchoolRegisters(school) {
+      if (!school.registers || typeof school.registers !== "object") school.registers = {};
+      const baseList = REGISTER_DEFINITIONS[school.type] || REGISTER_DEFINITIONS["प्राथमिक"];
+      baseList.forEach(reg => {
+        if (!school.registers[reg]) school.registers[reg] = { completed: false, updatedAt: "" };
+      });
+      const customList = Array.isArray(school.customRegisters) ? school.customRegisters : [];
+      customList.forEach(reg => {
+        if (!school.registers[reg]) school.registers[reg] = { completed: false, updatedAt: "" };
+      });
+      return [...new Set([...baseList, ...customList, ...Object.keys(school.registers)])];
+    }
+
+    // ====================================================
+    // 3. स्टोरेज, डिफ़ॉल्ट पिन, नमूना डेटा एवं स्टेट
+    // ====================================================
+    const STORAGE_KEY = "bihar_school_register_portal_v3";
+    const CLOUD_URL_KEY = "bihar_school_register_cloud_url_v1";
+    const PUBLIC_PORTAL_URL_KEY = "bihar_school_register_public_url_v1";
+    let syncChannel = null;
+    try {
+      if (typeof BroadcastChannel !== "undefined") {
+        syncChannel = new BroadcastChannel("bihar_school_register_sync_v1");
+      }
+    } catch (e) {}
+
+    let cloudSyncTimer = null;
+    let isSyncingFromRemote = false;
+    let lastSyncStatus = "local"; // local | syncing | connected | offline
+    let lastSyncTimeStr = "अभी नहीं";
+
+    function buildDefaultPins() {
+      const districtPins = {};
+      const blockPins = {};
+      BIHAR_DISTRICTS.forEach(d => {
+        districtPins[d.name] = d.code;
+        d.blocks.forEach((b, i) => {
+          blockPins[`${d.name}|${b}`] = d.code + String(i + 1).padStart(2, "0");
+        });
+      });
+      return {
+        admin: "9999",
+        crc: "2222",
+        districtPins,
+        blockPins,
+        schoolPins: {}
+      };
+    }
+
+    const SAMPLE_SCHOOLS = [
+      {
+        name: "राजकीय प्राथमिक विद्यालय हाजीपुर",
+        udise: "10180100101",
+        type: "प्राथमिक",
+        crc: "संकुल हाजीपुर टाउन",
+        crcUdise: "10180100199",
+        block: "हाजीपुर",
+        district: "वैशाली",
+        registers: {},
+        crcVerified: false,
+        blockVerified: false,
+        districtVerified: false
+      },
+      {
+        name: "उत्क्रमित मध्य विद्यालय कौनहारा",
+        udise: "10180100102",
+        type: "मध्य",
+        crc: "संकुल हाजीपुर टाउन",
+        crcUdise: "10180100199",
+        block: "हाजीपुर",
+        district: "वैशाली",
+        registers: {},
+        crcVerified: true,
+        blockVerified: false,
+        districtVerified: false
+      },
+      {
+        name: "उच्च माध्यमिक विद्यालय लालगंज",
+        udise: "10180200201",
+        type: "उच्च माध्यमिक",
+        crc: "संकुल लालगंज",
+        crcUdise: "10180200299",
+        block: "लालगंज",
+        district: "वैशाली",
+        registers: {},
+        crcVerified: true,
+        blockVerified: true,
+        districtVerified: false
+      }
+    ];
+
+    let state = {
+      activeTab: "school",
+      schools: [],
+      pins: buildDefaultPins(),
+      templates: {},
+      session: {
+        schoolUdise: null,
+        crcMode: null,
+        crcUdise: null,
+        blockDistrict: null,
+        blockName: null,
+        districtName: null,
+        adminLoggedIn: false
+      },
+      filter: {
+        schoolSearch: "",
+        schoolCategory: "all",
+        schoolStatus: "all",
+        roleSearch: "",
+        roleType: "all",
+        roleSubArea: "all",
+        roleStatus: "all",
+        adminSearch: "",
+        adminDistrict: "all",
+        adminBlock: "all",
+        adminType: "all",
+        adminStatus: "all",
+        pinSearch: ""
+      },
+      currentDetailIdx: null,
+      currentFormatCtx: null
+    };
+
+    function detectCloudProvider(url) {
+      if (!url) return "local";
+      const low = url.toLowerCase();
+      if (low.includes("script.google.com") || low.endsWith("/exec")) return "gas";
+      if (low.includes("firebaseio.com") || low.includes("firebasedatabase.app") || low.endsWith(".json")) return "firebase";
+      return "rest";
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          schools: state.schools,
+          pins: state.pins,
+          templates: state.templates
+        }));
+      } catch (e) {
+        console.warn("Storage save failed:", e);
+      }
+      if (!isSyncingFromRemote) {
+        try {
+          if (syncChannel) syncChannel.postMessage({ type: "STATE_UPDATED", ts: Date.now() });
+        } catch (e) {}
+        if (localStorage.getItem(CLOUD_URL_KEY)) {
+          pushToCloud(false);
+        }
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const data = JSON.parse(raw);
+          if (Array.isArray(data.schools) && data.schools.length > 0) {
+            state.schools = data.schools;
+          } else {
+            state.schools = JSON.parse(JSON.stringify(SAMPLE_SCHOOLS));
+          }
+          if (data.pins) {
+            const def = buildDefaultPins();
+            state.pins = {
+              ...def,
+              ...data.pins,
+              districtPins: { ...def.districtPins, ...(data.pins.districtPins || {}) },
+              blockPins: { ...def.blockPins, ...(data.pins.blockPins || {}) },
+              schoolPins: { ...(data.pins.schoolPins || {}) }
+            };
+          } else {
+            state.pins = buildDefaultPins();
+          }
+          state.templates = data.templates && typeof data.templates === "object" ? data.templates : {};
+        } else {
+          state.schools = JSON.parse(JSON.stringify(SAMPLE_SCHOOLS));
+          state.pins = buildDefaultPins();
+          state.templates = {};
+        }
+      } catch (e) {
+        state.schools = JSON.parse(JSON.stringify(SAMPLE_SCHOOLS));
+        state.pins = buildDefaultPins();
+        state.templates = {};
+      }
+      state.schools.forEach(s => ensureSchoolRegisters(s));
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = "info") {
+      const box = document.getElementById("toastBox");
+      if (!box) return;
+      const colors = {
+        success: "bg-emerald-600",
+        error: "bg-rose-600",
+        warn: "bg-amber-500",
+        info: "bg-indigo-600"
+      };
+      box.className = `fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-2xl shadow-2xl text-white text-sm font-semibold transition-all ${colors[type] || colors.info}`;
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add("hidden"), 3200);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove("hidden");
+        el.classList.add("flex");
+      }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add("hidden");
+        el.classList.remove("flex");
+      }
+    }
+
+    function resetCurrentFormat() {
+      if (!state.currentFormatCtx) return;
+      const { schoolIdx, regName } = state.currentFormatCtx;
+      const school = state.schools[schoolIdx];
+      if (!school) return;
+      document.getElementById("formatTextarea").value = getDefaultTemplate(regName, school);
+      showToast("डिफ़ॉल्ट फॉर्मेट लोड हो गया", "info");
+    }
+
+    function copyCurrentFormat() {
+      const ta = document.getElementById("formatTextarea");
+      if (!ta) return;
+      ta.select();
+      ta.setSelectionRange(0, 999999);
+      try {
+        document.execCommand("copy");
+        showToast("फॉर्मेट कॉपी हो गया", "success");
+      } catch (e) {
+        showToast("कृपया मैनुअल कॉपी करें", "warn");
+      }
+    }
+
+    function getDistrictObj(name) {
+      return BIHAR_DISTRICTS.find(d => d.name === name) || BIHAR_DISTRICTS[0];
+    }
+
+    function getRegStats(school) {
+      const list = ensureSchoolRegisters(school);
+      const done = list.filter(r => school.registers[r]?.completed).length;
+      const total = list.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      return { done, total, pct, list };
+    }
+
+    // ====================================================
+    // 4. क्लाउड लाइव सिंक (Google Apps Script + Firebase)
+    // ====================================================
+    function getEffectivePortalBaseUrl() {
+      const custom = (localStorage.getItem(PUBLIC_PORTAL_URL_KEY) || "").trim();
+      if (custom && /^https?:\/\//i.test(custom)) {
+        return custom.split("?")[0].split("#")[0];
+      }
+      return window.location.href.split("?")[0].split("#")[0];
+    }
+
+    function isLocalOrPreviewUrl(url) {
+      if (!url) return true;
+      const low = url.toLowerCase();
+      return (
+        low.startsWith("file:") ||
+        low.startsWith("blob:") ||
+        low.startsWith("about:") ||
+        low.startsWith("data:") ||
+        low.includes("localhost") ||
+        low.includes("127.0.0.1") ||
+        low.includes("scf.usercontent.goog") ||
+        low.includes("googleusercontent.com")
+      );
+    }
+
+    function getShareablePortalUrl(cloudUrl) {
+      if (!cloudUrl) return "";
+      const base = getEffectivePortalBaseUrl();
+      return `${base}?cloud=${encodeURIComponent(cloudUrl)}`;
+    }
+
+    function savePublicPortalUrl() {
+      const val = (document.getElementById("publicPortalUrlInput")?.value || "").trim();
+      if (val) localStorage.setItem(PUBLIC_PORTAL_URL_KEY, val);
+      else localStorage.removeItem(PUBLIC_PORTAL_URL_KEY);
+      updateSyncStatusUI(localStorage.getItem(CLOUD_URL_KEY) ? lastSyncStatus : "local");
+    }
+
+    function updateSyncStatusUI(status, customText = "") {
+      lastSyncStatus = status;
+      const hDot = document.getElementById("headerSyncDot");
+      const hText = document.getElementById("headerSyncText");
+      const mBadge = document.getElementById("liveSyncStatusBadge");
+      const pLabel = document.getElementById("cloudProviderLabel");
+      const tLabel = document.getElementById("lastSyncTimeLabel");
+      const shareInp = document.getElementById("shareLinkPreview");
+      const qrWarn = document.getElementById("qrLocalWarning");
+
+      const url = localStorage.getItem(CLOUD_URL_KEY) || "";
+      const provider = detectCloudProvider(url);
+      if (pLabel) {
+        pLabel.textContent =
+          provider === "gas" ? "Google Apps Script (/exec)" :
+          provider === "firebase" ? "Firebase Realtime DB (.json)" :
+          provider === "rest" ? "REST JSON Endpoint" : "लोकल मोड";
+      }
+      if (tLabel) tLabel.textContent = lastSyncTimeStr;
+      let shareUrl = "";
+      const baseForWarn = getEffectivePortalBaseUrl();
+      if (qrWarn) {
+        qrWarn.classList.toggle("hidden", !isLocalOrPreviewUrl(baseForWarn));
+      }
+      if (shareInp) {
+        if (url) {
+          shareUrl = getShareablePortalUrl(url);
+          shareInp.value = shareUrl;
+        } else {
+          shareInp.value = "";
+        }
+      }
+      renderShareQrCode(shareUrl);
+
+      if (status === "connected") {
+        if (hDot) hDot.className = "w-2 h-2 rounded-full bg-emerald-400 pulse-dot";
+        if (hText) hText.textContent = customText || "क्लाउड लाइव सिंक चालू";
+        if (mBadge) {
+          mBadge.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300";
+          mBadge.textContent = customText || "🟢 क्लाउड लाइव सिंक चालू (Connected)";
+        }
+      } else if (status === "syncing") {
+        if (hDot) hDot.className = "w-2 h-2 rounded-full bg-amber-300 pulse-dot";
+        if (hText) hText.textContent = "सिंक हो रहा है...";
+        if (mBadge) {
+          mBadge.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300";
+          mBadge.textContent = "⏳ सिंक हो रहा है (Syncing)...";
+        }
+      } else if (status === "offline") {
+        if (hDot) hDot.className = "w-2 h-2 rounded-full bg-rose-400";
+        if (hText) hText.textContent = "ऑफ़लाइन / सिंक त्रुटि";
+        if (mBadge) {
+          mBadge.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300";
+          mBadge.textContent = "🔴 ऑफ़लाइन / कनेक्शन त्रुटि";
+        }
+      } else {
+        if (hDot) hDot.className = "w-2 h-2 rounded-full bg-sky-400 pulse-dot";
+        if (hText) hText.textContent = "लोकल लाइव सिंक चालू";
+        if (mBadge) {
+          mBadge.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200";
+          mBadge.textContent = "🔄 लोकल टैब लाइव सिंक चालू";
+        }
+      }
+    }
+
+    function openSyncModal() {
+      const inp = document.getElementById("cloudSyncUrlInput");
+      if (inp) inp.value = localStorage.getItem(CLOUD_URL_KEY) || "";
+      const pubInp = document.getElementById("publicPortalUrlInput");
+      if (pubInp) pubInp.value = localStorage.getItem(PUBLIC_PORTAL_URL_KEY) || "";
+      updateSyncStatusUI(localStorage.getItem(CLOUD_URL_KEY) ? lastSyncStatus : "local");
+      openModal("syncModal");
+    }
+
+    function saveCloudSyncUrl() {
+      const url = (document.getElementById("cloudSyncUrlInput")?.value || "").trim();
+      if (!url || !/^https?:\/\//i.test(url)) {
+        return showToast("कृपया सही Google Apps Script (/exec) या Firebase (.json) URL दर्ज करें", "warn");
+      }
+      localStorage.setItem(CLOUD_URL_KEY, url);
+      startCloudAutoSync();
+      updateSyncStatusUI("syncing");
+      pushToCloud(true).then(() => pullFromCloud(false));
+    }
+
+    function disconnectCloudSync() {
+      localStorage.removeItem(CLOUD_URL_KEY);
+      if (cloudSyncTimer) {
+        clearInterval(cloudSyncTimer);
+        cloudSyncTimer = null;
+      }
+      const inp = document.getElementById("cloudSyncUrlInput");
+      if (inp) inp.value = "";
+      lastSyncTimeStr = "अभी नहीं";
+      updateSyncStatusUI("local");
+      showToast("क्लाउड लाइव सिंक बंद कर दिया गया", "info");
+    }
+
+    function copyShareableCloudLink() {
+      const url = localStorage.getItem(CLOUD_URL_KEY) || "";
+      if (!url) return showToast("पहले ऊपर Cloud URL कनेक्ट करें", "warn");
+      const shareUrl = getShareablePortalUrl(url);
+      const inp = document.getElementById("shareLinkPreview");
+      if (inp) {
+        inp.value = shareUrl;
+        inp.select();
+        inp.setSelectionRange(0, 999999);
+      }
+      try {
+        document.execCommand("copy");
+        showToast("सभी डिवाइस के लिए शेयर लिंक कॉपी हो गया!", "success");
+      } catch (e) {
+        showToast("कृपया लिंक बॉक्स से मैनुअल कॉपी करें", "warn");
+      }
+    }
+
+    async function pullFromCloud(notify = false) {
+      const url = localStorage.getItem(CLOUD_URL_KEY);
+      if (!url) return;
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const fetchUrl = `${url}${sep}_t=${Date.now()}`;
+        const res = await fetch(fetchUrl, { method: "GET", cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const text = await res.text();
+        let data = null;
+        try {
+          data = text ? JSON.parse(text) : null;
+        } catch (parseErr) {
+          throw new Error("Invalid JSON");
+        }
+        if (data && Array.isArray(data.schools)) {
+          isSyncingFromRemote = true;
+          state.schools = data.schools;
+          if (data.pins) {
+            const def = buildDefaultPins();
+            state.pins = {
+              ...def,
+              ...data.pins,
+              districtPins: { ...def.districtPins, ...(data.pins.districtPins || {}) },
+              blockPins: { ...def.blockPins, ...(data.pins.blockPins || {}) },
+              schoolPins: { ...(data.pins.schoolPins || {}) }
+            };
+          }
+          if (data.templates && typeof data.templates === "object") {
+            state.templates = data.templates;
+          }
+          state.schools.forEach(s => ensureSchoolRegisters(s));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            schools: state.schools,
+            pins: state.pins,
+            templates: state.templates
+          }));
+          renderApp();
+          isSyncingFromRemote = false;
+          lastSyncTimeStr = new Date().toLocaleTimeString("hi-IN");
+          updateSyncStatusUI("connected");
+          if (notify) showToast("क्लाउड से ताज़ा डेटा सिंक हो गया!", "success");
+        } else {
+          lastSyncTimeStr = new Date().toLocaleTimeString("hi-IN");
+          updateSyncStatusUI("connected");
+          if (notify) showToast("क्लाउड कनेक्टेड है (अभी नया डेटा उपलब्ध नहीं)", "info");
+        }
+      } catch (e) {
+        isSyncingFromRemote = false;
+        updateSyncStatusUI("offline");
+        if (notify) showToast("क्लाउड सिंक विफल: URL या इंटरनेट जाँचें", "error");
+      }
+    }
+
+    function startCloudAutoSync() {
+      if (cloudSyncTimer) clearInterval(cloudSyncTimer);
+      if (localStorage.getItem(CLOUD_URL_KEY)) {
+        cloudSyncTimer = setInterval(() => pullFromCloud(false), 10000);
+      }
+    }
+
+    function checkUrlCloudParam() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const cloudParam = params.get("cloud");
+        if (cloudParam && /^https?:\/\//i.test(cloudParam)) {
+          localStorage.setItem(CLOUD_URL_KEY, cloudParam.trim());
+          showToast("शेयर लिंक से क्लाउड लाइव सिंक स्वतः जुड़ गया!", "success");
+        }
+      } catch (e) {}
+    }
+
+    // ====================================================
+    // 5. सभी 17 पंजियों के अलग-अलग लिखित फॉर्मेट (बॉक्स ग्रिड सहित)
+    // ====================================================
+    function getDefaultTemplate(regName, school) {
+      const today = new Date().toLocaleDateString("hi-IN");
+      const header = `========================================================================================
+                        शिक्षा विभाग, बिहार सरकार
+                         ${regName}
+विद्यालय का नाम : ${school.name}
+UDISE कोड       : ${school.udise}          विद्यालय प्रकार : ${school.type}
+CRC (संकुल)     : ${school.crc}            प्रखंड          : ${school.block}
+जिला            : ${school.district}       दिनांक          : ${today}
+========================================================================================`;
+      const footer = `
+प्रधानाध्यापक का हस्ताक्षर एवं मुहर: ______________________     दिनांक: ${today}
+संबद्ध प्रभारी शिक्षक का हस्ताक्षर: ______________________`;
+
+      switch (regName) {
+        case "स्टॉक पंजी (GOB/SSA)":
+          return `${header}
+वित्तीय वर्ष: ............ | मद: GOB / SSA (समग्र शिक्षा)
+
++-------+------------+--------------------+--------+---------------+----------+----------------------+
+| क्र.  | दिनांक     | सामग्री का विवरण   | मात्रा | बिल/वाउचर सं. | राशि (₹) | प्राप्तकर्ता हस्ताक्षर |
++-------+------------+--------------------+--------+---------------+----------+----------------------+
+|  01   |            |                    |        |               |          |                      |
+|  02   |            |                    |        |               |          |                      |
+|  03   |            |                    |        |               |          |                      |
+|  04   |            |                    |        |               |          |                      |
+|  05   |            |                    |        |               |          |                      |
++-------+------------+--------------------+--------+---------------+----------+----------------------+
+
+प्रमाणन:
+प्रमाणित किया जाता है कि उपरोक्त सामग्री सही मात्रा एवं गुणवत्ता में प्राप्त कर विद्यालय स्टॉक में प्रविष्ट कर ली गई है।
+${footer}`;
+
+        case "अवकाश पंजी":
+          return `${header}
+माह / वर्ष: ............
+
++-------+--------------------+--------+------------------+---------------+---------+---------------------+
+| क्र.  | शिक्षक/कर्मी का नाम| पदनाम  | अवकाश प्रकार     | अवधि (से - तक)| कुल दिन | स्वीकृति/हस्ताक्षर   |
++-------+--------------------+--------+------------------+---------------+---------+---------------------+
+|  01   |                    |        | CL/SL/EL/ML      |               |         |                     |
+|  02   |                    |        | CL/SL/EL/ML      |               |         |                     |
+|  03   |                    |        | CL/SL/EL/ML      |               |         |                     |
+|  04   |                    |        | CL/SL/EL/ML      |               |         |                     |
+|  05   |                    |        | CL/SL/EL/ML      |               |         |                     |
++-------+--------------------+--------+------------------+---------------+---------+---------------------+
+
+नोट: सभी अवकाश आवेदन पत्र सुरक्षित संधारित हैं।
+${footer}`;
+
+        case "आदेश पंजी":
+          return `${header}
+आदेश क्रमांक: ............ | जारी करने का समय: ............
+
+1. आदेश / निर्देश का विषय: ........................................................
+2. विभागीय पत्रांक एवं दिनांक (यदि कोई हो): ........................................
+
+3. आदेश का पूर्ण विवरण:
+   सभी संबंधित शिक्षकों / कर्मचारियों को सूचित किया जाता है कि ........................
+   ................................................................................
+   उक्त आदेश का अनुपालन तत्काल प्रभाव से सुनिश्चित किया जाए।
+
+4. तामिला / प्राप्ति हस्ताक्षर:
++-------+--------------------+---------------+------------+----------------------+
+| क्र.  | शिक्षक/कर्मी का नाम| पदनाम         | दिनांक     | प्राप्ति हस्ताक्षर     |
++-------+--------------------+---------------+------------+----------------------+
+|  01   |                    |               |            |                      |
+|  02   |                    |               |            |                      |
+|  03   |                    |               |            |                      |
+|  04   |                    |               |            |                      |
++-------+--------------------+---------------+------------+----------------------+
+${footer}`;
+
+        case "निर्गत पंजी":
+          return `${header}
+माह / वर्ष: ............ (पुस्तक निर्गत एवं वापसी विवरण)
+
++-------+------------+--------------------+-------+------------------------+------------+-------------+
+| क्र.  | निर्गत तिथि| छात्र/शिक्षक का नाम| कक्षा | पुस्तक / Acc. No.      | वापसी तिथि | हस्ताक्षर    |
++-------+------------+--------------------+-------+------------------------+------------+-------------+
+|  01   |            |                    |       |                        |            |             |
+|  02   |            |                    |       |                        |            |             |
+|  03   |            |                    |       |                        |            |             |
+|  04   |            |                    |       |                        |            |             |
+|  05   |            |                    |       |                        |            |             |
++-------+------------+--------------------+-------+------------------------+------------+-------------+
+${footer}`;
+
+        case "स्टॉक पंजी":
+          return `${header}
+वित्तीय वर्ष: ............ (सामान्य एवं विद्यालय संसाधन स्टॉक)
+
++-------+------------+----------------------+--------+--------+----------------------+------------+
+| क्र.  | प्राप्ति तिथि| वस्तु / उपस्कर का नाम| स्रोत  | मात्रा | स्थिति               | अभ्युक्ति   |
++-------+------------+----------------------+--------+--------+----------------------+------------+
+|  01   |            |                      |        |        | अच्छा / मरम्मत योग्य |            |
+|  02   |            |                      |        |        | अच्छा / मरम्मत योग्य |            |
+|  03   |            |                      |        |        | अच्छा / मरम्मत योग्य |            |
+|  04   |            |                      |        |        | अच्छा / मरम्मत योग्य |            |
+|  05   |            |                      |        |        | अच्छा / मरम्मत योग्य |            |
++-------+------------+----------------------+--------+--------+----------------------+------------+
+${footer}`;
+
+        case "कैटलॉग पंजी":
+          return `${header}
+पुस्तकालय कैटलॉग / परिग्रहण (Accession) विवरण
+
++----------+--------------------+-----------------+---------------+----------+-------------+---------+
+| Acc. No. | पुस्तक का नाम      | लेखक / प्रकाशक | विषय / श्रेणी | मूल्य (₹)| अलमारी/रैक  | स्थिति  |
++----------+--------------------+-----------------+---------------+----------+-------------+---------+
+|  001     |                    |                 |               |          |             | उपलब्ध  |
+|  002     |                    |                 |               |          |             | उपलब्ध  |
+|  003     |                    |                 |               |          |             | उपलब्ध  |
+|  004     |                    |                 |               |          |             | उपलब्ध  |
+|  005     |                    |                 |               |          |             | उपलब्ध  |
++----------+--------------------+-----------------+---------------+----------+-------------+---------+
+${footer}`;
+
+        case "पुस्तकालय":
+          return `${header}
+पुस्तकालय संचालन एवं पठन-पाठन कार्यवाही पंजी
+
++-------+------------+-------------------------+----------------+---------------------+
+| क्र.  | दिनांक     | गतिविधि / पुस्तक समूह   | लाभान्वित छात्र | प्रभारी हस्ताक्षर    |
++-------+------------+-------------------------+----------------+---------------------+
+|  01   |            |                         |                |                     |
+|  02   |            |                         |                |                     |
+|  03   |            |                         |                |                     |
++-------+------------+-------------------------+----------------+---------------------+
+
+1. कुल उपलब्ध पुस्तकें: ............ | इस माह नई प्राप्त पुस्तकें: ............
+2. अगले माह की कार्ययोजना: .........................................................
+${footer}`;
+
+        case "PTM":
+          return `${header}
+शिक्षक-अभिभावक संगोष्ठी (PTM) बैठक कार्यवाही पंजी
+
+बैठक संख्या: ............ | उपस्थित अभिभावकों की संख्या: ............
+
+1. बैठक के मुख्य एजेंडे:
+   (क) छात्र-छात्राओं की नियमित उपस्थिति एवं समयबद्धता।
+   (ख) विषयवार शैक्षणिक प्रगति एवं गृहकार्य की समीक्षा।
+   (ग) स्वास्थ्य, स्वच्छता एवं पोषाहार से संबंधित चर्चा।
+
+2. बैठक की कार्यवाही एवं सर्वसम्मत निर्णय:
+   ................................................................................
+
+3. उपस्थित अभिभावकों के हस्ताक्षर:
++-------+--------------------+------------------+--------------+-------------------+
+| क्र.  | अभिभावक का नाम     | छात्र/छात्रा नाम | कक्षा        | हस्ताक्षर          |
++-------+--------------------+------------------+--------------+-------------------+
+|  01   |                    |                  |              |                   |
+|  02   |                    |                  |              |                   |
+|  03   |                    |                  |              |                   |
++-------+--------------------+------------------+--------------+-------------------+
+${footer}`;
+
+        case "सुरक्षित शनिवार":
+          return `${header}
+मुख्यमंत्री विद्यालय सुरक्षा कार्यक्रम (सुरक्षित शनिवार) पंजी
+
+सप्ताह / माह: ............ | आज की आपदा/थीम: ..............................
+उपस्थित छात्र-छात्राएँ: ............
+
+1. मुख्य गतिविधि एवं मॉक ड्रिल का विवरण:
+   (क) आपदा से पूर्व की तैयारी एवं सुरक्षित स्थान की पहचान।
+   (ख) बच्चों को बचाव के व्यावहारिक उपाय (ड्रॉप-कवर-होल्ड आदि) सिखाए गए।
+   (ग) हाथ धुलाई एवं व्यक्तिगत स्वच्छता का अभ्यास।
+
+2. कार्यवाही टिप्पणी:
+   ................................................................................
+${footer}`;
+
+        case "ECO CLUB":
+          return `${header}
+इको क्लब (ECO CLUB) बैठक एवं गतिविधि पंजी
+
+1. वृक्षारोपण एवं पोषण वाटिका की स्थिति: ......................................
+2. विद्यालय परिसर स्वच्छता एवं कचरा प्रबंधन: ...................................
+3. जल संरक्षण / ऊर्जा संरक्षण पर बच्चों का संकल्प: ..............................
+4. सर्वसम्मत निर्णय एवं आगामी गतिविधि:
+   ................................................................................
+${footer}`;
+
+        case "Youth Club":
+          return `${header}
+युवा क्लब (Youth Club) बैठक एवं गतिविधि पंजी
+
+1. खेल-कूद, योग एवं फिटनेस गतिविधियों की समीक्षा: ..............................
+2. जीवन कौशल, नेतृत्व विकास एवं सांस्कृतिक कार्यक्रम: ...........................
+3. सामुदायिक जागरूकता अभियान (नशामुक्ति, स्वच्छता आदि): .......................
+4. लिए गए निर्णय:
+   ................................................................................
+${footer}`;
+
+        case "बाल संसद":
+          return `${header}
+बाल संसद बैठक कार्यवाही पंजी
+
+प्रधानमंत्री: ...................... | कुल उपस्थित मंत्री: ............
+
+1. पिछली बैठक के निर्णयों की समीक्षा: ..........................................
+2. शिक्षा, स्वास्थ्य एवं स्वच्छता, जल एवं कृषि मंत्रियों के सुझाव:
+   ................................................................................
+3. विद्यालय सुधार हेतु लिए गए प्रस्ताव:
+   ................................................................................
+${footer}`;
+
+        case "VSS":
+          return `${header}
+विद्यालय शिक्षा समिति (VSS) बैठक कार्यवाही पंजी
+
+अध्यक्ष: ........................ | सचिव: ........................
+
+1. कोरम / उपस्थिति की स्थिति: कुल सदस्य ...... में से ...... सदस्य उपस्थित।
+2. एजेंडा:
+   (क) विद्यालय विकास एवं रखरखाव की समीक्षा।
+   (ख) मध्याह्न भोजन एवं नामांकन/उपस्थिति की समीक्षा।
+   (ग) प्राप्त अनुदान के व्यय का अनुमोदन।
+3. सर्वसम्मत प्रस्ताव एवं निर्णय:
+   ................................................................................
+${footer}`;
+
+        case "मीना मंच":
+          return `${header}
+मीना मंच बैठक एवं गतिविधि पंजी
+
+सुगमकर्ता शिक्षिका: ........................ | उपस्थित छात्राएँ: ............
+
+1. बालिका शिक्षा, नियमित उपस्थिति एवं जीवन कौशल पर चर्चा:
+   ................................................................................
+2. बाल विवाह उन्मूलन एवं सुरक्षा जागरूकता:
+   ................................................................................
+3. गतिविधि (कहानी, नाटक, पोस्टर आदि) का विवरण:
+   ................................................................................
+${footer}`;
+
+        case "किशोरी मंच":
+          return `${header}
+किशोरी मंच बैठक एवं गतिविधि पंजी
+
+नोडल शिक्षिका: ........................ | उपस्थित छात्राएँ: ............
+
+1. किशोरियों के स्वास्थ्य, पोषण एवं माहवारी स्वच्छता प्रबंधन पर संवाद:
+   ................................................................................
+2. आत्मरक्षा, साइबर सुरक्षा एवं उच्च शिक्षा मार्गदर्शन:
+   ................................................................................
+3. लिए गए निर्णय एवं आगामी कार्ययोजना:
+   ................................................................................
+${footer}`;
+
+        case "विज्ञान क्लब":
+          return `${header}
+विज्ञान क्लब (Science Club) बैठक एवं प्रयोग पंजी
+
+1. विज्ञान प्रयोगशाला / TLM के उपयोग का विवरण: .................................
+2. बच्चों द्वारा तैयार मॉडल, चार्ट या नवाचार: ...................................
+3. वैज्ञानिक दृष्टिकोण एवं प्रश्नोत्तरी गतिविधि: ................................
+4. आगामी गतिविधि:
+   ................................................................................
+${footer}`;
+
+        case "गणित क्लब":
+        case "मैथ क्लब":
+          return `${header}
+${regName} बैठक एवं गतिविधि पंजी
+
+1. संख्या ज्ञान, मानसिक गणित एवं पहेली अभ्यास: .................................
+2. गणित किट / TLM आधारित गतिविधि का विवरण: ....................................
+3. कमजोर बच्चों के लिए उपचारात्मक शिक्षण की योजना: .............................
+4. आगामी गतिविधि:
+   ................................................................................
+${footer}`;
+
+        default:
+          return `${header}
+कार्यवाही एवं बैठक विवरण:
+1. मुख्य विषय: ..................................................................
+2. चर्चा एवं गतिविधि का विवरण:
+   ................................................................................
+3. सर्वसम्मत निर्णय:
+   ................................................................................
+${footer}`;
+      }
+    }
+
+    function openFormatModal(schoolIdx, regName) {
+      const school = state.schools[schoolIdx];
+      if (!school) return;
+      state.currentFormatCtx = { schoolIdx, regName };
+      const key = `${school.udise}|${regName}`;
+      const saved = state.templates[key];
+      const info = school.registers[regName] || { completed: false, status: "pending", remark: "", reviewedBy: "" };
+
+      const role = state.activeTab;
+      const isReviewer = ["crc", "block", "district"].includes(role);
+      const isAdmin = role === "admin";
+      const canEdit = role === "school" || isAdmin;
+
+      document.getElementById("formatModalTitle").textContent = `📝 ${regName} — लिखित फॉर्मेट`;
+      document.getElementById("formatModalSub").textContent = `${school.name} (${school.udise})`;
+
+      const ta = document.getElementById("formatTextarea");
+      ta.value = saved || getDefaultTemplate(regName, school);
+      ta.readOnly = !canEdit;
+      ta.classList.toggle("bg-slate-100", !canEdit);
+      ta.classList.toggle("bg-white", canEdit);
+
+      const saveBtn = document.getElementById("formatSaveBtn");
+      const resetBtn = document.getElementById("formatResetBtn");
+      if (saveBtn) saveBtn.classList.toggle("hidden", !canEdit);
+      if (resetBtn) resetBtn.classList.toggle("hidden", !canEdit);
+
+      const banner = document.getElementById("formatRemarkBanner");
+      if (info.status === "rejected" && info.remark) {
+        banner.className = "rounded-2xl p-3 text-xs sm:text-sm font-semibold border bg-rose-50 border-rose-300 text-rose-800";
+        banner.innerHTML = `❌ <b>रिजेक्ट (${esc(info.reviewedBy || "समीक्षक")}):</b> ${esc(info.remark)} — <i>सुधार कर पुनः सेव करें।</i>`;
+        banner.classList.remove("hidden");
+      } else if (info.status === "verified") {
+        banner.className = "rounded-2xl p-3 text-xs sm:text-sm font-semibold border bg-emerald-50 border-emerald-300 text-emerald-800";
+        banner.innerHTML = `✅ <b>सत्यापित (${esc(info.reviewedBy || "समीक्षक")}):</b> ${esc(info.remark || "संतोषजनक")}`;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+
+      const reviewBox = document.getElementById("formatReviewBox");
+      const roBadge = document.getElementById("formatReadOnlyBadge");
+      if (isReviewer || isAdmin) {
+        reviewBox.classList.remove("hidden");
+        roBadge.classList.toggle("hidden", !isReviewer);
+        document.getElementById("formatReviewRemark").value = info.remark || "";
+      } else {
+        reviewBox.classList.add("hidden");
+      }
+
+      openModal("formatModal");
+    }
+
+    function saveCurrentFormat() {
+      if (!state.currentFormatCtx) return;
+      const { schoolIdx, regName } = state.currentFormatCtx;
+      const school = state.schools[schoolIdx];
+      if (!school) return;
+      const key = `${school.udise}|${regName}`;
+      state.templates[key] = document.getElementById("formatTextarea").value;
+      if (!school.registers[regName]) school.registers[regName] = { completed: false, updatedAt: "" };
+      if (state.activeTab === "school" && school.registers[regName].status === "rejected") {
+        school.registers[regName].status = "pending";
+        school.registers[regName].remark = "";
+        school.registers[regName].reviewedBy = "";
+      }
+      school.registers[regName].completed = true;
+      school.registers[regName].updatedAt = new Date().toLocaleDateString("hi-IN");
+      saveState();
+      showToast("पंजी फॉर्मेट सुरक्षित सेव हो गया", "success");
+      renderApp();
+    }
+
+    function reviewCurrentRegister(action) {
+      if (!state.currentFormatCtx) return;
+      const { schoolIdx, regName } = state.currentFormatCtx;
+      const school = state.schools[schoolIdx];
+      if (!school) return;
+      const remark = (document.getElementById("formatReviewRemark").value || "").trim();
+      if (action === "rejected" && !remark) {
+        return showToast("कृपया रिजेक्ट करने से पहले रिमार्क (कारण) लिखें", "warn");
+      }
+      const roleMap = { crc: "CRC", block: "प्रखंड", district: "जिला", admin: "एडमिन" };
+      const by = roleMap[state.activeTab] || "समीक्षक";
+      if (!school.registers[regName]) school.registers[regName] = { completed: false, updatedAt: "" };
+      school.registers[regName].status = action;
+      school.registers[regName].remark = remark;
+      school.registers[regName].reviewedBy = by;
+      school.registers[regName].updatedAt = new Date().toLocaleDateString("hi-IN");
+      school.registers[regName].completed = action !== "rejected";
+      saveState();
+      showToast(action === "verified" ? "पंजी रिमार्क के साथ सत्यापित हुई" : "पंजी रिमार्क के साथ रिजेक्ट की गई", action === "verified" ? "success" : "warn");
+      openFormatModal(schoolIdx, regName);
+      if (state.currentDetailIdx === schoolIdx) openDetailModal(schoolIdx);
+      renderApp();
+    }
+
+    function printCurrentFormat() {
+      const content = document.getElementById("formatTextarea").value;
+      const pa = document.getElementById("printArea");
+      pa.innerHTML = `<pre style="white-space:pre-wrap; font-family:'Courier New','Noto Sans Devanagari',monospace; font-size:12px; line-height:1.6;">${esc(content)}</pre>`;
+      pa.classList.remove("hidden");
+      window.print();
+      pa.classList.add("hidden");
+    }
+
+    // ====================================================
+    // 6. पिल-शेप भूमिका टैब
+    // ====================================================
+    const TABS = [
+      { id: "school", label: "स्कूल", icon: "🏫", activeClass: "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-950/30 ring-2 ring-emerald-300/70", idleClass: "bg-white/10 text-indigo-100 hover:bg-white/20 border border-white/15" },
+      { id: "crc", label: "CRC", icon: "🏛️", activeClass: "bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-blue-950/30 ring-2 ring-sky-300/70", idleClass: "bg-white/10 text-indigo-100 hover:bg-white/20 border border-white/15" },
+      { id: "block", label: "प्रखंड", icon: "🏢", activeClass: "bg-gradient-to-r from-violet-500 to-purple-600 text-white shadow-lg shadow-purple-950/30 ring-2 ring-violet-300/70", idleClass: "bg-white/10 text-indigo-100 hover:bg-white/20 border border-white/15" },
+      { id: "district", label: "जिला", icon: "🗺️", activeClass: "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-950/30 ring-2 ring-amber-300/70", idleClass: "bg-white/10 text-indigo-100 hover:bg-white/20 border border-white/15" },
+      { id: "admin", label: "एडमिन", icon: "🔐", activeClass: "bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-lg shadow-rose-950/30 ring-2 ring-rose-300/70", idleClass: "bg-white/10 text-indigo-100 hover:bg-white/20 border border-white/15" }
+    ];
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      renderApp();
+    }
+
+    function renderTabs() {
+      const bar = document.getElementById("tabBar");
+      if (!bar) return;
+      bar.innerHTML = TABS.map(t => {
+        const cls = state.activeTab === t.id ? t.activeClass : t.idleClass;
+        return `<button type="button" onclick="switchTab('${t.id}')" class="tab-pill px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1.5 backdrop-blur-sm ${cls}">
+          <span>${t.icon}</span><span>${t.label}</span>
+        </button>`;
+      }).join("");
+    }
+
+    // ====================================================
+    // 7. मुख्य रेंडरर
+    // ====================================================
+    function renderApp() {
+      renderTabs();
+      const root = document.getElementById("appRoot");
+      if (!root) return;
+      if (state.activeTab === "school") return renderSchoolTab(root);
+      if (state.activeTab === "crc") return renderCrcTab(root);
+      if (state.activeTab === "block") return renderBlockTab(root);
+      if (state.activeTab === "district") return renderDistrictTab(root);
+      if (state.activeTab === "admin") return renderAdminTab(root);
+    }
+
+    // 7A. स्कूल टैब
+    function renderSchoolTab(root) {
+      if (!state.session.schoolUdise) {
+        root.innerHTML = `
+          <div class="max-w-md mx-auto mt-8 glass-card rounded-3xl overflow-hidden hover-lift animate-in">
+            <div class="h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500"></div>
+            <div class="p-8">
+              <div class="text-center mb-6">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-3xl shadow-lg shadow-emerald-200 mb-3">🏫</div>
+                <h2 class="text-xl font-extrabold text-slate-900">स्कूल लॉगिन</h2>
+              </div>
+              <form onsubmit="handleSchoolLogin(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">11-अंकीय विद्यालय UDISE कोड या निजी पिन</label>
+                  <input id="schoolLoginInput" type="text" required placeholder="UDISE कोड या निजी पिन दर्ज करें" class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm font-mono bg-slate-50/80 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:outline-none transition" />
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm shadow-lg shadow-emerald-200 transition">लॉगिन करें</button>
+              </form>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const idx = state.schools.findIndex(s => s.udise === state.session.schoolUdise);
+      if (idx === -1) {
+        state.session.schoolUdise = null;
+        return renderSchoolTab(root);
+      }
+      const school = state.schools[idx];
+      const stats = getRegStats(school);
+
+      const filteredRegs = stats.list.filter(r => {
+        const matchText = !state.filter.schoolSearch || r.toLowerCase().includes(state.filter.schoolSearch.toLowerCase());
+        const cat = REGISTER_CATEGORIES[r] || "अन्य";
+        const matchCat = state.filter.schoolCategory === "all" || cat === state.filter.schoolCategory;
+        const done = !!school.registers[r]?.completed;
+        const matchStatus = state.filter.schoolStatus === "all" ||
+          (state.filter.schoolStatus === "completed" && done) ||
+          (state.filter.schoolStatus === "pending" && !done);
+        return matchText && matchCat && matchStatus;
+      });
+
+      root.innerHTML = `
+        <div class="space-y-5 animate-in">
+          <div class="glass-card rounded-3xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-l-4 border-l-emerald-500">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">${esc(school.name)}</h2>
+                <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">${esc(school.type)}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1.5">
+                UDISE: <span class="font-mono font-bold text-slate-800">${esc(school.udise)}</span> &nbsp;|&nbsp;
+                CRC: ${esc(school.crc)} &nbsp;|&nbsp; प्रखंड: ${esc(school.block)} &nbsp;|&nbsp; जिला: ${esc(school.district)}
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="openAddRegModal(${idx})" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">➕ नई पंजी जोड़ें</button>
+              <button type="button" onclick="openEditModal(${idx})" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs sm:text-sm font-bold shadow-sm transition">✏️ विवरण संशोधित करें</button>
+              <button type="button" onclick="openDetailModal(${idx})" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">🖨️ PDF रिपोर्ट</button>
+              <button type="button" onclick="logoutRole('school')" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold transition">लॉगआउट</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            <div class="rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 text-white p-4 shadow-md hover-lift">
+              <div class="flex items-center justify-between">
+                <p class="text-xs text-slate-300 font-semibold">कुल पंजियाँ</p>
+                <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-sm">📚</span>
+              </div>
+              <p class="text-3xl font-extrabold mt-2">${stats.total}</p>
+            </div>
+            <div class="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-4 shadow-md shadow-emerald-100 hover-lift">
+              <div class="flex items-center justify-between">
+                <p class="text-xs text-emerald-100 font-semibold">पूर्ण पंजियाँ</p>
+                <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-sm">✅</span>
+              </div>
+              <p class="text-3xl font-extrabold mt-2">${stats.done}</p>
+            </div>
+            <div class="rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-white p-4 shadow-md shadow-amber-100 hover-lift">
+              <div class="flex items-center justify-between">
+                <p class="text-xs text-amber-100 font-semibold">लंबित पंजियाँ</p>
+                <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-sm">⏳</span>
+              </div>
+              <p class="text-3xl font-extrabold mt-2">${stats.total - stats.done}</p>
+            </div>
+            <div class="rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white p-4 shadow-md shadow-indigo-100 hover-lift">
+              <div class="flex items-center justify-between">
+                <p class="text-xs text-indigo-100 font-semibold">समग्र प्रगति</p>
+                <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-sm">📊</span>
+              </div>
+              <p class="text-3xl font-extrabold mt-2">${stats.pct}%</p>
+              <div class="w-full h-2 bg-white/25 rounded-full mt-2 overflow-hidden">
+                <div class="progress-fill h-full bg-white rounded-full" style="width:${stats.pct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input type="text" placeholder="🔍 पंजी खोजें..." value="${esc(state.filter.schoolSearch)}" oninput="state.filter.schoolSearch=this.value; renderApp();" class="px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            <select onchange="state.filter.schoolCategory=this.value; renderApp();" class="px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="all" ${state.filter.schoolCategory==='all'?'selected':''}>सभी श्रेणियाँ</option>
+              <option value="अनिवार्य पंजियाँ" ${state.filter.schoolCategory==='अनिवार्य पंजियाँ'?'selected':''}>अनिवार्य पंजियाँ</option>
+              <option value="क्लब एवं मंच" ${state.filter.schoolCategory==='क्लब एवं मंच'?'selected':''}>क्लब एवं मंच</option>
+              <option value="स्टॉक व पुस्तकालय" ${state.filter.schoolCategory==='स्टॉक व पुस्तकालय'?'selected':''}>स्टॉक व पुस्तकालय</option>
+            </select>
+            <select onchange="state.filter.schoolStatus=this.value; renderApp();" class="px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="all" ${state.filter.schoolStatus==='all'?'selected':''}>सभी स्थिति</option>
+              <option value="pending" ${state.filter.schoolStatus==='pending'?'selected':''}>लंबित</option>
+              <option value="completed" ${state.filter.schoolStatus==='completed'?'selected':''}>पूर्ण/सत्यापित</option>
+            </select>
+            <button type="button" onclick="state.filter.schoolSearch=''; state.filter.schoolCategory='all'; state.filter.schoolStatus='all'; renderApp();" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold transition">फ़िल्टर साफ़ करें</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${filteredRegs.map(reg => {
+              const info = school.registers[reg] || { completed: false, status: "pending", remark: "", reviewedBy: "" };
+              const done = !!info.completed;
+              const isRej = info.status === "rejected";
+              const isVer = info.status === "verified";
+              return `
+                <div class="glass-card rounded-2xl p-4 hover-lift border-t-4 ${isRej ? 'border-t-rose-500' : done ? 'border-t-emerald-500' : 'border-t-amber-400'} flex flex-col justify-between gap-3.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 class="font-bold text-slate-800 text-sm sm:text-base">${esc(reg)}</h3>
+                      <p class="text-[11px] font-medium text-slate-500 mt-0.5">${esc(REGISTER_CATEGORIES[reg] || "अन्य")}</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${isRej ? 'bg-rose-100 text-rose-800' : isVer ? 'bg-emerald-100 text-emerald-800' : done ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'}">
+                      ${isRej ? '❌ रिजेक्ट' : isVer ? '✅ सत्यापित' : done ? '✓ पूर्ण' : '⏳ लंबित'}
+                    </span>
+                  </div>
+                  ${isRej && info.remark ? `<div class="text-xs bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-2"><b>रिमार्क (${esc(info.reviewedBy)}):</b> ${esc(info.remark)}</div>` : ''}
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="toggleSchoolReg(${idx}, '${esc(reg).replace(/'/g,"\\'")}')" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold transition ${done ? 'bg-amber-100 hover:bg-amber-200 text-amber-800' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'}">
+                      ${done ? 'लंबित करें' : '✓ पूर्ण करें'}
+                    </button>
+                    <button type="button" onclick="openFormatModal(${idx}, '${esc(reg).replace(/'/g,"\\'")}')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+                      ${isRej ? '✏️ सुधार करें' : '📝 फॉर्मेट देखें'}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs sm:text-sm text-slate-700 font-bold">
+              🔐 अपने विद्यालय का निजी लॉगिन पिन सेट / बदलें (वैकल्पिक)
+            </div>
+            <div class="flex gap-2">
+              <input id="newSchoolPinInput" type="password" placeholder="नया पिन दर्ज करें" value="${esc(state.pins.schoolPins[school.udise] || '')}" class="px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono w-44 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+              <button type="button" onclick="saveSchoolCustomPin('${esc(school.udise)}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">सेव करें</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleSchoolLogin(e) {
+      e.preventDefault();
+      const val = document.getElementById("schoolLoginInput").value.trim();
+      let found = state.schools.find(s => s.udise === val);
+      if (!found) {
+        const matchedUdise = Object.keys(state.pins.schoolPins || {}).find(u => state.pins.schoolPins[u] === val);
+        if (matchedUdise) found = state.schools.find(s => s.udise === matchedUdise);
+      }
+      if (!found) return showToast("अमान्य UDISE कोड या निजी पिन", "error");
+      state.session.schoolUdise = found.udise;
+      renderApp();
+    }
+
+    function saveSchoolCustomPin(udise) {
+      const val = document.getElementById("newSchoolPinInput").value.trim();
+      if (!val) delete state.pins.schoolPins[udise];
+      else state.pins.schoolPins[udise] = val;
+      saveState();
+      showToast("विद्यालय निजी पिन अपडेट हो गया", "success");
+    }
+
+    function toggleSchoolReg(idx, regName) {
+      const school = state.schools[idx];
+      if (!school) return;
+      if (!school.registers[regName]) school.registers[regName] = { completed: false, updatedAt: "" };
+      school.registers[regName].completed = !school.registers[regName].completed;
+      school.registers[regName].updatedAt = new Date().toLocaleDateString("hi-IN");
+      saveState();
+      renderApp();
+    }
+
+    // 7B. CRC टैब
+    function renderCrcTab(root) {
+      if (!state.session.crcMode) {
+        root.innerHTML = `
+          <div class="max-w-md mx-auto mt-8 glass-card rounded-3xl overflow-hidden hover-lift animate-in">
+            <div class="h-1.5 bg-gradient-to-r from-sky-500 to-blue-600"></div>
+            <div class="p-8">
+              <div class="text-center mb-6">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center text-3xl shadow-lg shadow-blue-200 mb-3">🏛️</div>
+                <h2 class="text-xl font-extrabold text-slate-900">CRC (संकुल) लॉगिन</h2>
+              </div>
+              <form onsubmit="handleCrcLogin(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">11-अंकीय CRC UDISE कोड या CRC पिन</label>
+                  <input id="crcLoginInput" type="text" required placeholder="CRC UDISE कोड या पिन दर्ज करें" class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm font-mono bg-slate-50/80 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none transition" />
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-200 transition">लॉगिन करें</button>
+              </form>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const scoped = state.session.crcMode === "all"
+        ? state.schools
+        : state.schools.filter(s => s.crcUdise === state.session.crcUdise);
+
+      renderRoleDashboardView(root, {
+        role: "crc",
+        title: state.session.crcMode === "all" ? "सभी संकुल (CRC) डैशबोर्ड" : `CRC डैशबोर्ड (${state.session.crcUdise})`,
+        accent: "blue",
+        schools: scoped,
+        verifyField: "crcVerified"
+      });
+    }
+
+    function handleCrcLogin(e) {
+      e.preventDefault();
+      const val = document.getElementById("crcLoginInput").value.trim();
+      if (val === state.pins.crc) {
+        state.session.crcMode = "all";
+        state.session.crcUdise = null;
+        return renderApp();
+      }
+      const match = state.schools.find(s => s.crcUdise === val);
+      if (match) {
+        state.session.crcMode = "single";
+        state.session.crcUdise = val;
+        return renderApp();
+      }
+      showToast("अमान्य CRC UDISE कोड या पिन", "error");
+    }
+
+    // 7C. प्रखंड टैब (6-अंकीय पिन)
+    function renderBlockTab(root) {
+      if (!state.session.blockName) {
+        const defaultDist = BIHAR_DISTRICTS.find(d => d.name === "वैशाली")?.name || BIHAR_DISTRICTS[0].name;
+        const distObj = getDistrictObj(defaultDist);
+        root.innerHTML = `
+          <div class="max-w-md mx-auto mt-8 glass-card rounded-3xl overflow-hidden hover-lift animate-in">
+            <div class="h-1.5 bg-gradient-to-r from-violet-500 to-purple-600"></div>
+            <div class="p-8">
+              <div class="text-center mb-6">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 text-white flex items-center justify-center text-3xl shadow-lg shadow-violet-200 mb-3">🏢</div>
+                <h2 class="text-xl font-extrabold text-slate-900">प्रखंड लॉगिन</h2>
+              </div>
+              <form onsubmit="handleBlockLogin(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">जिला चुनें</label>
+                  <select id="blockLoginDist" onchange="updateBlockLoginDropdown()" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-violet-500 focus:outline-none">
+                    ${BIHAR_DISTRICTS.map(d => `<option value="${esc(d.name)}" ${d.name===defaultDist?'selected':''}>${esc(distLabel(d))}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">प्रखंड चुनें</label>
+                  <select id="blockLoginName" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-violet-500 focus:outline-none">
+                    ${distObj.blocks.map(b => `<option value="${esc(b)}">${esc(blockLabel(b))}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">6-अंकीय प्रखंड पिन</label>
+                  <input id="blockLoginPin" type="password" required maxlength="6" placeholder="प्रखंड पिन दर्ज करें" class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm font-mono bg-slate-50/80 focus:bg-white focus:ring-2 focus:ring-violet-500 focus:outline-none transition" />
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white font-bold text-sm shadow-lg shadow-violet-200 transition">लॉगिन करें</button>
+              </form>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const scoped = state.schools.filter(s => s.district === state.session.blockDistrict && s.block === state.session.blockName);
+      renderRoleDashboardView(root, {
+        role: "block",
+        title: `प्रखंड डैशबोर्ड — ${blockLabel(state.session.blockName)} (${distLabel(state.session.blockDistrict)})`,
+        accent: "violet",
+        schools: scoped,
+        verifyField: "blockVerified"
+      });
+    }
+
+    function updateBlockLoginDropdown() {
+      const distName = document.getElementById("blockLoginDist").value;
+      const distObj = getDistrictObj(distName);
+      const sel = document.getElementById("blockLoginName");
+      sel.innerHTML = distObj.blocks.map(b => `<option value="${esc(b)}">${esc(blockLabel(b))}</option>`).join("");
+    }
+
+    function handleBlockLogin(e) {
+      e.preventDefault();
+      const dist = document.getElementById("blockLoginDist").value;
+      const block = document.getElementById("blockLoginName").value;
+      const pin = document.getElementById("blockLoginPin").value.trim();
+      const expected = state.pins.blockPins[`${dist}|${block}`];
+      if (pin !== expected) return showToast("अमान्य 6-अंकीय प्रखंड पिन", "error");
+      state.session.blockDistrict = dist;
+      state.session.blockName = block;
+      renderApp();
+    }
+
+    // 7D. जिला टैब (4-अंकीय पिन)
+    function renderDistrictTab(root) {
+      if (!state.session.districtName) {
+        const defaultDist = BIHAR_DISTRICTS.find(d => d.name === "वैशाली")?.name || BIHAR_DISTRICTS[0].name;
+        root.innerHTML = `
+          <div class="max-w-md mx-auto mt-8 glass-card rounded-3xl overflow-hidden hover-lift animate-in">
+            <div class="h-1.5 bg-gradient-to-r from-amber-500 to-orange-500"></div>
+            <div class="p-8">
+              <div class="text-center mb-6">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center text-3xl shadow-lg shadow-amber-200 mb-3">🗺️</div>
+                <h2 class="text-xl font-extrabold text-slate-900">जिला लॉगिन</h2>
+              </div>
+              <form onsubmit="handleDistrictLogin(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">जिला चुनें</label>
+                  <select id="distLoginName" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    ${BIHAR_DISTRICTS.map(d => `<option value="${esc(d.name)}" ${d.name===defaultDist?'selected':''}>${esc(distLabel(d))}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">4-अंकीय जिला पिन</label>
+                  <input id="distLoginPin" type="password" required maxlength="4" placeholder="जिला पिन दर्ज करें" class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm font-mono bg-slate-50/80 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none transition" />
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold text-sm shadow-lg shadow-amber-200 transition">लॉगिन करें</button>
+              </form>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const scoped = state.schools.filter(s => s.district === state.session.districtName);
+      renderRoleDashboardView(root, {
+        role: "district",
+        title: `जिला डैशबोर्ड — ${distLabel(state.session.districtName)}`,
+        accent: "amber",
+        schools: scoped,
+        verifyField: "districtVerified"
+      });
+    }
+
+    function handleDistrictLogin(e) {
+      e.preventDefault();
+      const dist = document.getElementById("distLoginName").value;
+      const pin = document.getElementById("distLoginPin").value.trim();
+      const expected = state.pins.districtPins[dist];
+      if (pin !== expected) return showToast("अमान्य 4-अंकीय जिला पिन", "error");
+      state.session.districtName = dist;
+      renderApp();
+    }
+
+    // साझा डैशबोर्ड (CRC / प्रखंड / जिला)
+    function renderRoleDashboardView(root, cfg) {
+      const subAreas = [...new Set(cfg.schools.map(s => cfg.role === "district" ? s.block : s.crc))];
+      const filtered = cfg.schools.filter(s => {
+        const q = state.filter.roleSearch.toLowerCase();
+        const matchQ = !q || s.name.toLowerCase().includes(q) || s.udise.includes(q) || s.crc.toLowerCase().includes(q);
+        const matchType = state.filter.roleType === "all" || s.type === state.filter.roleType;
+        const matchSub = state.filter.roleSubArea === "all" || (cfg.role === "district" ? s.block : s.crc) === state.filter.roleSubArea;
+        const isVer = !!s[cfg.verifyField];
+        const matchStatus = state.filter.roleStatus === "all" ||
+          (state.filter.roleStatus === "verified" && isVer) ||
+          (state.filter.roleStatus === "pending" && !isVer);
+        return matchQ && matchType && matchSub && matchStatus;
+      });
+
+      const verifiedCount = cfg.schools.filter(s => !!s[cfg.verifyField]).length;
+      const pendingCount = cfg.schools.length - verifiedCount;
+      const verPct = cfg.schools.length ? Math.round((verifiedCount / cfg.schools.length) * 100) : 0;
+
+      root.innerHTML = `
+        <div class="space-y-5 animate-in">
+          <div class="glass-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">${esc(cfg.title)}</h2>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="openAddRegModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">➕ नई पंजी जोड़ें</button>
+              <button type="button" onclick="logoutRole('${cfg.role}')" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold transition">लॉगआउट</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div class="rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 text-white p-4 shadow-md hover-lift">
+              <div class="flex items-center justify-between">
+                <p class="text-xs text-slate-300 font-semibold">कुल विद्यालय</p>
+                <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-sm">🏫</span>
+              </div>
+              <p class="text-3xl font-extrabold mt-1.5">${cfg.schools.length}</p>
+            </div>
+            <div class="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-4 shadow-md shadow-emerald-100 hover-lift">
+              <div class="flex items-center justify-between">
+                <p class="text-xs text-emerald-100 font-semibold">सत्यापित विद्यालय</p>
+                <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-sm">✅</span>
+              </div>
+              <p class="text-3xl font-extrabold mt-1.5">${verifiedCount}</p>
+              <div class="w-full h-1.5 bg-white/25 rounded-full mt-2 overflow-hidden">
+                <div class="progress-fill h-full bg-white rounded-full" style="width:${verPct}%"></div>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-white p-4 shadow-md shadow-amber-100 hover-lift">
+              <div class="flex items-center justify-between">
+                <p class="text-xs text-amber-100 font-semibold">लंबित विद्यालय</p>
+                <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-sm">⏳</span>
+              </div>
+              <p class="text-3xl font-extrabold mt-1.5">${pendingCount}</p>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <input type="text" placeholder="🔍 नाम / UDISE खोजें..." value="${esc(state.filter.roleSearch)}" oninput="state.filter.roleSearch=this.value; renderApp();" class="px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <select onchange="state.filter.roleType=this.value; renderApp();" class="px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all" ${state.filter.roleType==='all'?'selected':''}>सभी प्रकार</option>
+              <option value="प्राथमिक" ${state.filter.roleType==='प्राथमिक'?'selected':''}>प्राथमिक</option>
+              <option value="मध्य" ${state.filter.roleType==='मध्य'?'selected':''}>मध्य</option>
+              <option value="माध्यमिक" ${state.filter.roleType==='माध्यमिक'?'selected':''}>माध्यमिक</option>
+              <option value="उच्च माध्यमिक" ${state.filter.roleType==='उच्च माध्यमिक'?'selected':''}>उच्च माध्यमिक</option>
+            </select>
+            <select onchange="state.filter.roleSubArea=this.value; renderApp();" class="px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">${cfg.role==='district'?'सभी प्रखंड':'सभी CRC'}</option>
+              ${subAreas.map(a => `<option value="${esc(a)}" ${state.filter.roleSubArea===a?'selected':''}>${esc(cfg.role==='district' ? blockLabel(a) : a)}</option>`).join("")}
+            </select>
+            <select onchange="state.filter.roleStatus=this.value; renderApp();" class="px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all" ${state.filter.roleStatus==='all'?'selected':''}>सभी स्थिति</option>
+              <option value="pending" ${state.filter.roleStatus==='pending'?'selected':''}>लंबित</option>
+              <option value="verified" ${state.filter.roleStatus==='verified'?'selected':''}>सत्यापित</option>
+            </select>
+            <button type="button" onclick="state.filter.roleSearch=''; state.filter.roleType='all'; state.filter.roleSubArea='all'; state.filter.roleStatus='all'; renderApp();" class="px-3 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold transition">फ़िल्टर साफ़ करें</button>
+          </div>
+
+          <div class="glass-card rounded-2xl overflow-x-auto">
+            <table class="grid-table text-xs sm:text-sm min-w-[1050px]">
+              <thead>
+                <tr>
+                  <th>क्रम संख्या</th>
+                  <th>जिला</th>
+                  <th>प्रखंड</th>
+                  <th>CRC का नाम</th>
+                  <th>CRC UDISE कोड</th>
+                  <th>स्कूल का नाम</th>
+                  <th>स्कूल UDISE कोड</th>
+                  <th>विद्यालय का प्रकार</th>
+                  <th>पंजी प्रगति</th>
+                  <th>स्थिति</th>
+                  <th>कार्रवाई</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtered.length === 0 ? `<tr><td colspan="11" class="text-center text-slate-500 py-8 font-medium">कोई विद्यालय नहीं मिला</td></tr>` :
+                  filtered.map((s, i) => {
+                    const globalIdx = state.schools.indexOf(s);
+                    const st = getRegStats(s);
+                    const ver = !!s[cfg.verifyField];
+                    return `
+                      <tr>
+                        <td class="text-center font-bold">${i + 1}</td>
+                        <td>${esc(s.district)}</td>
+                        <td>${esc(s.block)}</td>
+                        <td>${esc(s.crc)}</td>
+                        <td class="font-mono text-xs">${esc(s.crcUdise)}</td>
+                        <td class="font-bold text-slate-900">${esc(s.name)}</td>
+                        <td class="font-mono text-xs">${esc(s.udise)}</td>
+                        <td class="text-center"><span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">${esc(s.type)}</span></td>
+                        <td class="text-center font-bold text-indigo-700">${st.done}/${st.total} (${st.pct}%)</td>
+                        <td class="text-center">
+                          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${ver?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">
+                            ${ver?'✓ सत्यापित':'⏳ लंबित'}
+                          </span>
+                        </td>
+                        <td class="text-center whitespace-nowrap">
+                          <button type="button" onclick="openDetailModal(${globalIdx})" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">देखें</button>
+                          <button type="button" onclick="openEditModal(${globalIdx})" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">✏️</button>
+                          <button type="button" onclick="toggleVerify(${globalIdx}, '${cfg.verifyField}')" class="px-2.5 py-1 rounded-lg ${ver?'bg-slate-200 hover:bg-slate-300 text-slate-700':'bg-emerald-600 hover:bg-emerald-700 text-white'} text-xs font-bold">${ver?'हटाएँ':'सत्यापित करें'}</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleVerify(idx, field) {
+      const s = state.schools[idx];
+      if (!s) return;
+      s[field] = !s[field];
+      saveState();
+      renderApp();
+    }
+
+    function logoutRole(role) {
+      if (role === "school") state.session.schoolUdise = null;
+      if (role === "crc") { state.session.crcMode = null; state.session.crcUdise = null; }
+      if (role === "block") { state.session.blockDistrict = null; state.session.blockName = null; }
+      if (role === "district") state.session.districtName = null;
+      if (role === "admin") state.session.adminLoggedIn = false;
+      renderApp();
+    }
+
+    // 7E. एडमिन टैब
+    function renderAdminTab(root) {
+      if (!state.session.adminLoggedIn) {
+        root.innerHTML = `
+          <div class="max-w-md mx-auto mt-8 glass-card rounded-3xl overflow-hidden hover-lift animate-in">
+            <div class="h-1.5 bg-gradient-to-r from-rose-500 to-pink-600"></div>
+            <div class="p-8">
+              <div class="text-center mb-6">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center text-3xl shadow-lg shadow-rose-200 mb-3">🔐</div>
+                <h2 class="text-xl font-extrabold text-slate-900">एडमिन लॉगिन</h2>
+              </div>
+              <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">एडमिन पिन</label>
+                  <input id="adminPinInput" type="password" required placeholder="एडमिन पिन दर्ज करें" class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm font-mono bg-slate-50/80 focus:bg-white focus:ring-2 focus:ring-rose-500 focus:outline-none transition" />
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white font-bold text-sm shadow-lg shadow-rose-200 transition">लॉगिन करें</button>
+              </form>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const filteredSchools = state.schools.filter(s => {
+        const q = (state.filter.adminSearch || "").trim().toLowerCase();
+        const dObj = BIHAR_DISTRICTS.find(d => d.name === s.district);
+        const distEn = (dObj?.en || "").toLowerCase();
+        const blockEn = (BLOCK_EN_MAP[s.block] || "").toLowerCase();
+        const isAllVer = s.crcVerified && s.blockVerified && s.districtVerified;
+        const statusText = isAllVer ? "सत्यापित verified" : "लंबित pending";
+        const matchQ = !q ||
+          (s.name || "").toLowerCase().includes(q) ||
+          (s.udise || "").toLowerCase().includes(q) ||
+          (s.crc || "").toLowerCase().includes(q) ||
+          (s.crcUdise || "").toLowerCase().includes(q) ||
+          (s.district || "").toLowerCase().includes(q) ||
+          distEn.includes(q) ||
+          (s.block || "").toLowerCase().includes(q) ||
+          blockEn.includes(q) ||
+          (s.type || "").toLowerCase().includes(q) ||
+          statusText.includes(q);
+        const matchDist = state.filter.adminDistrict === "all" || s.district === state.filter.adminDistrict;
+        const matchBlock = state.filter.adminBlock === "all" || s.block === state.filter.adminBlock;
+        const matchType = state.filter.adminType === "all" || s.type === state.filter.adminType;
+        const matchStatus = state.filter.adminStatus === "all" ||
+          (state.filter.adminStatus === "verified" && isAllVer) ||
+          (state.filter.adminStatus === "pending" && !isAllVer);
+        return matchQ && matchDist && matchBlock && matchType && matchStatus;
+      });
+
+      const availableBlocks = state.filter.adminDistrict === "all"
+        ? [...new Set(state.schools.map(s => s.block))]
+        : (getDistrictObj(state.filter.adminDistrict)?.blocks || []);
+
+      const pinQuery = state.filter.pinSearch.toLowerCase();
+      const filteredDistricts = BIHAR_DISTRICTS.filter(d =>
+        !pinQuery ||
+        d.name.toLowerCase().includes(pinQuery) ||
+        (d.en || "").toLowerCase().includes(pinQuery) ||
+        d.code.includes(pinQuery) ||
+        d.blocks.some(b =>
+          b.toLowerCase().includes(pinQuery) ||
+          (BLOCK_EN_MAP[b] || "").toLowerCase().includes(pinQuery) ||
+          (state.pins.blockPins[`${d.name}|${b}`] || "").includes(pinQuery)
+        )
+      );
+
+      root.innerHTML = `
+        <div class="space-y-5 animate-in">
+          <div class="glass-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-l-4 border-l-rose-500">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">एडमिन नियंत्रण कक्ष</h2>
+              <p class="text-xs text-slate-500 mt-0.5">कुल विद्यालय: <b>${state.schools.length}</b> &nbsp;|&nbsp; कुल जिले: <b>38</b></p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="openAddRegModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">➕ नई पंजी जोड़ें</button>
+              <button type="button" onclick="printAdminTable()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">🖨️ PDF प्रिंट</button>
+              <button type="button" onclick="logoutRole('admin')" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold transition">लॉगआउट</button>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 border-t-4 border-t-emerald-500">
+            <h3 class="text-base font-extrabold text-slate-800 mb-1.5">📤 सभी प्रकार की फ़ाइल से विद्यालय डेटा अपलोड</h3>
+            <p class="text-xs text-slate-600 mb-3">7 कॉलम क्रम: <b>जिला, प्रखंड, CRC का नाम, CRC का UDISE कोड, स्कूल का नाम, स्कूल का UDISE कोड, विद्यालय का प्रकार</b> (Excel, CSV, TSV, JSON, TXT, आदि सभी फ़ाइलें समर्थित)</p>
+            <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+              <input id="bulkFileInput" type="file" accept="*/*" class="flex-1 text-xs sm:text-sm border border-slate-300 rounded-xl p-2 bg-slate-50" />
+              <button type="button" onclick="handleBulkFileUpload()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">📤 अभी अपलोड करें</button>
+              <button type="button" onclick="downloadSampleCsv()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">⬇️ नमूना CSV</button>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+            <input type="text" placeholder="🔍 नाम / UDISE / जिला / प्रखंड / CRC / प्रकार..." value="${esc(state.filter.adminSearch)}" oninput="state.filter.adminSearch=this.value; renderApp();" class="px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none" />
+            <select onchange="state.filter.adminDistrict=this.value; state.filter.adminBlock='all'; renderApp();" class="px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white">
+              <option value="all">सभी जिले</option>
+              ${BIHAR_DISTRICTS.map(d => `<option value="${esc(d.name)}" ${state.filter.adminDistrict===d.name?'selected':''}>${esc(distLabel(d))}</option>`).join("")}
+            </select>
+            <select onchange="state.filter.adminBlock=this.value; renderApp();" class="px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white">
+              <option value="all">सभी प्रखंड</option>
+              ${availableBlocks.map(b => `<option value="${esc(b)}" ${state.filter.adminBlock===b?'selected':''}>${esc(blockLabel(b))}</option>`).join("")}
+            </select>
+            <select onchange="state.filter.adminType=this.value; renderApp();" class="px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white">
+              <option value="all" ${state.filter.adminType==='all'?'selected':''}>सभी प्रकार</option>
+              <option value="प्राथमिक" ${state.filter.adminType==='प्राथमिक'?'selected':''}>प्राथमिक</option>
+              <option value="मध्य" ${state.filter.adminType==='मध्य'?'selected':''}>मध्य</option>
+              <option value="माध्यमिक" ${state.filter.adminType==='माध्यमिक'?'selected':''}>माध्यमिक</option>
+              <option value="उच्च माध्यमिक" ${state.filter.adminType==='उच्च माध्यमिक'?'selected':''}>उच्च माध्यमिक</option>
+            </select>
+            <select onchange="state.filter.adminStatus=this.value; renderApp();" class="px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white">
+              <option value="all" ${state.filter.adminStatus==='all'?'selected':''}>सभी स्थिति</option>
+              <option value="pending" ${state.filter.adminStatus==='pending'?'selected':''}>लंबित</option>
+              <option value="verified" ${state.filter.adminStatus==='verified'?'selected':''}>सत्यापित</option>
+            </select>
+            <button type="button" onclick="state.filter.adminSearch=''; state.filter.adminDistrict='all'; state.filter.adminBlock='all'; state.filter.adminType='all'; state.filter.adminStatus='all'; renderApp();" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold transition">फ़िल्टर साफ़ करें</button>
+          </div>
+
+          <div class="glass-card rounded-2xl overflow-x-auto">
+            <table class="grid-table text-xs sm:text-sm min-w-[1100px]">
+              <thead>
+                <tr>
+                  <th>क्रम संख्या</th>
+                  <th>जिला</th>
+                  <th>प्रखंड</th>
+                  <th>CRC का नाम</th>
+                  <th>CRC UDISE कोड</th>
+                  <th>स्कूल का नाम</th>
+                  <th>स्कूल UDISE कोड</th>
+                  <th>विद्यालय का प्रकार</th>
+                  <th>प्रगति</th>
+                  <th>सत्यापन</th>
+                  <th>कार्रवाई</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filteredSchools.length === 0 ? `<tr><td colspan="11" class="text-center text-slate-500 py-8 font-medium">कोई विद्यालय नहीं मिला</td></tr>` :
+                  filteredSchools.map((s, i) => {
+                    const gIdx = state.schools.indexOf(s);
+                    const st = getRegStats(s);
+                    return `
+                      <tr>
+                        <td class="text-center font-bold">${i + 1}</td>
+                        <td>${esc(s.district)}</td>
+                        <td>${esc(s.block)}</td>
+                        <td>${esc(s.crc)}</td>
+                        <td class="font-mono text-xs">${esc(s.crcUdise)}</td>
+                        <td class="font-bold text-slate-900">${esc(s.name)}</td>
+                        <td class="font-mono text-xs">${esc(s.udise)}</td>
+                        <td class="text-center">${esc(s.type)}</td>
+                        <td class="text-center font-bold text-indigo-700">${st.done}/${st.total}</td>
+                        <td class="text-center whitespace-nowrap">
+                          <div class="inline-flex items-center gap-1">
+                            <button type="button" onclick="toggleVerify(${gIdx}, 'crcVerified')" title="CRC सत्यापन बदलें" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold border transition ${s.crcVerified?'bg-emerald-100 text-emerald-800 border-emerald-300':'bg-slate-100 text-slate-500 border-slate-200 hover:bg-amber-50'}">CRC</button>
+                            <button type="button" onclick="toggleVerify(${gIdx}, 'blockVerified')" title="प्रखंड सत्यापन बदलें" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold border transition ${s.blockVerified?'bg-emerald-100 text-emerald-800 border-emerald-300':'bg-slate-100 text-slate-500 border-slate-200 hover:bg-amber-50'}">B</button>
+                            <button type="button" onclick="toggleVerify(${gIdx}, 'districtVerified')" title="जिला सत्यापन बदलें" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold border transition ${s.districtVerified?'bg-emerald-100 text-emerald-800 border-emerald-300':'bg-slate-100 text-slate-500 border-slate-200 hover:bg-amber-50'}">D</button>
+                          </div>
+                        </td>
+                        <td class="text-center whitespace-nowrap">
+                          <button type="button" onclick="toggleAllAdminVerify(${gIdx})" class="px-2.5 py-1 rounded-lg ${s.crcVerified && s.blockVerified && s.districtVerified ? 'bg-slate-200 hover:bg-slate-300 text-slate-700' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} text-xs font-bold">${s.crcVerified && s.blockVerified && s.districtVerified ? 'लंबित करें' : 'सत्यापित करें'}</button>
+                          <button type="button" onclick="openDetailModal(${gIdx})" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold">देखें</button>
+                          <button type="button" onclick="openEditModal(${gIdx})" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white text-xs font-bold">✏️</button>
+                          <button type="button" onclick="deleteSchool(${gIdx})" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">🗑️</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h3 class="text-base font-extrabold text-slate-800">🔑 जिला (4-अंक) एवं प्रखंड (6-अंक) पिन निर्देशिका</h3>
+              <div class="flex flex-wrap gap-2">
+                <input type="text" placeholder="🔍 जिला/प्रखंड/पिन खोजें..." value="${esc(state.filter.pinSearch)}" oninput="state.filter.pinSearch=this.value; renderApp();" class="px-3.5 py-1.5 border border-slate-300 rounded-xl text-xs sm:text-sm bg-slate-50 focus:bg-white focus:outline-none" />
+                <button type="button" onclick="exportPinsCsv()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">⬇️ CSV एक्सपोर्ट</button>
+              </div>
+            </div>
+            <div class="max-h-96 overflow-y-auto border border-slate-200 rounded-xl">
+              <table class="grid-table text-xs">
+                <thead>
+                  <tr>
+                    <th>जिला</th>
+                    <th>जिला पिन (4-अंक)</th>
+                    <th>प्रखंड एवं 6-अंकीय पिन</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filteredDistricts.map(d => `
+                    <tr>
+                      <td class="font-bold whitespace-nowrap">${esc(distLabel(d))}</td>
+                      <td class="text-center">
+                        <input type="text" maxlength="4" value="${esc(state.pins.districtPins[d.name] || d.code)}" onchange="state.pins.districtPins['${esc(d.name)}']=this.value.trim(); saveState(); showToast('जिला पिन अपडेट हुआ');" class="w-20 text-center font-mono border border-slate-300 rounded-lg py-1 bg-white" />
+                      </td>
+                      <td>
+                        <div class="flex flex-wrap gap-1.5">
+                          ${d.blocks.map(b => {
+                            const key = `${d.name}|${b}`;
+                            const p = state.pins.blockPins[key] || "";
+                            return `<span class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-0.5">
+                              <span>${esc(blockLabel(b))}:</span>
+                              <input type="text" maxlength="6" value="${esc(p)}" onchange="state.pins.blockPins['${esc(key)}']=this.value.trim(); saveState(); showToast('प्रखंड पिन अपडेट हुआ');" class="w-16 text-center font-mono bg-white border border-slate-300 rounded px-1 py-0.5" />
+                            </span>`;
+                          }).join("")}
+                        </div>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const val = document.getElementById("adminPinInput").value.trim();
+      if (val !== state.pins.admin) return showToast("अमान्य एडमिन पिन", "error");
+      state.session.adminLoggedIn = true;
+      renderApp();
+    }
+
+    function deleteSchool(idx) {
+      state.schools.splice(idx, 1);
+      saveState();
+      showToast("विद्यालय रिकॉर्ड हटाया गया", "info");
+      renderApp();
+    }
+
+    function toggleAllAdminVerify(idx) {
+      const s = state.schools[idx];
+      if (!s) return;
+      const next = !(s.crcVerified && s.blockVerified && s.districtVerified);
+      s.crcVerified = next;
+      s.blockVerified = next;
+      s.districtVerified = next;
+      saveState();
+      showToast(next ? "विद्यालय तीनों स्तरों पर सत्यापित हुआ" : "विद्यालय की सत्यापन स्थिति लंबित की गई", "success");
+      renderApp();
+    }
+
+    // ====================================================
+    // 8. यूनिवर्सल 7-कॉलम फ़ाइल अपलोड
+    // ====================================================
+    function normalizeDistrictName(raw) {
+      const val = String(raw || "").trim();
+      if (!val) return "वैशाली";
+      const low = val.toLowerCase();
+      const found = BIHAR_DISTRICTS.find(d =>
+        d.name === val ||
+        d.name.toLowerCase() === low ||
+        (d.en && d.en.toLowerCase() === low) ||
+        d.code === val
+      );
+      return found ? found.name : val;
+    }
+
+    function normalizeBlockName(raw, districtName) {
+      const val = String(raw || "").trim();
+      if (!val) return "हाजीपुर";
+      const low = val.toLowerCase();
+      const dObj = BIHAR_DISTRICTS.find(d => d.name === districtName);
+      const searchBlocks = dObj ? dObj.blocks : Object.keys(BLOCK_EN_MAP);
+      const direct = searchBlocks.find(b => b === val || b.toLowerCase() === low);
+      if (direct) return direct;
+      const byEn = searchBlocks.find(b => (BLOCK_EN_MAP[b] || "").toLowerCase() === low);
+      if (byEn) return byEn;
+      const globalKey = Object.keys(BLOCK_EN_MAP).find(k => BLOCK_EN_MAP[k].toLowerCase() === low);
+      if (globalKey) return globalKey;
+      return val;
+    }
+
+    function handleBulkFileUpload() {
+      const inp = document.getElementById("bulkFileInput");
+      if (!inp || !inp.files || !inp.files[0]) return showToast("कृपया पहले कोई फ़ाइल चुनें", "warn");
+      const file = inp.files[0];
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+
+      const processRows = (rows) => {
+        let added = 0;
+        rows.forEach(cols => {
+          if (!cols || cols.length < 6) return;
+          const district = normalizeDistrictName(cols[0]);
+          const block = normalizeBlockName(cols[1], district);
+          const crc = String(cols[2] || "संकुल संसाधन केंद्र").trim();
+          const crcUdise = String(cols[3] || "10180100199").trim();
+          const name = String(cols[4] || "").trim();
+          const udise = String(cols[5] || "").trim();
+          if (!name || !udise || udise.toLowerCase().includes("udise") || name.includes("स्कूल का नाम") || district.includes("जिला")) return;
+          const rawType = String(cols[6] || "प्राथमिक").trim();
+          let type = "प्राथमिक";
+          if (rawType.includes("उच्च")) type = "उच्च माध्यमिक";
+          else if (rawType.includes("माध्यमिक")) type = "माध्यमिक";
+          else if (rawType.includes("मध्य")) type = "मध्य";
+          const school = {
+            name,
+            udise,
+            type,
+            crc,
+            crcUdise,
+            block,
+            district,
+            registers: {},
+            crcVerified: false,
+            blockVerified: false,
+            districtVerified: false
+          };
+          ensureSchoolRegisters(school);
+          const existIdx = state.schools.findIndex(s => s.udise === udise);
+          if (existIdx >= 0) state.schools[existIdx] = { ...state.schools[existIdx], ...school };
+          else state.schools.push(school);
+          added++;
+        });
+        saveState();
+        renderApp();
+        showToast(added > 0 ? `${added} विद्यालय सफलतापूर्वक अपलोड हुए` : "फ़ाइल से मान्य डेटा नहीं मिला", added > 0 ? "success" : "warn");
+      };
+
+      if (["xlsx", "xls", "ods"].includes(ext) && typeof XLSX !== "undefined") {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+            const sheet = wb.Sheets[wb.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+            processRows(rows);
+          } catch (err) {
+            showToast("Excel फ़ाइल पढ़ने में त्रुटि", "error");
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      } else {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const text = String(e.target.result || "");
+            if (ext === "json") {
+              const json = JSON.parse(text);
+              const arr = Array.isArray(json) ? json : [json];
+              const rows = arr.map(o => Array.isArray(o) ? o : [o.district, o.block, o.crc, o.crcUdise, o.name, o.udise, o.type]);
+              return processRows(rows);
+            }
+            const lines = text.split(/\r?\n/).filter(l => l.trim());
+            const rows = lines.map(l => l.split(/[,\t;|]/).map(c => c.replace(/^"|"$/g, "").trim()));
+            processRows(rows);
+          } catch (err) {
+            showToast("फ़ाइल पढ़ने में त्रुटि", "error");
+          }
+        };
+        reader.readAsText(file);
+      }
+    }
+
+    function downloadSampleCsv() {
+      const csv = [
+        "जिला,प्रखंड,crc का नाम,crc का udise कोड,स्कूल का नाम,स्कूल का udise कोड,विद्यालय का प्रकार",
+        "वैशाली,हाजीपुर,संकुल राघोपुर,10180100199,उत्क्रमित मध्य विद्यालय राघोपुर,10180100301,मध्य"
+      ].join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "sample_schools.csv";
+      a.click();
+    }
+
+    function exportPinsCsv() {
+      const lines = ["जिला,जिला पिन,प्रखंड,प्रखंड पिन"];
+      BIHAR_DISTRICTS.forEach(d => {
+        d.blocks.forEach(b => {
+          const key = `${d.name}|${b}`;
+          lines.push(`"${d.name}","${state.pins.districtPins[d.name] || d.code}","${b}","${state.pins.blockPins[key] || ""}"`);
+        });
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "bihar_district_block_pins.csv";
+      a.click();
+    }
+
+    // ====================================================
+    // 9. मोडल: देखें / ग्लोबल एडिट / नई पंजी / प्रिंट
+    // ====================================================
+    function openDetailModal(idx) {
+      const s = state.schools[idx];
+      if (!s) return;
+      state.currentDetailIdx = idx;
+      const st = getRegStats(s);
+      document.getElementById("detailModalTitle").textContent = `${s.name} (${s.udise})`;
+      document.getElementById("detailModalBody").innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <p class="text-xs sm:text-sm font-bold text-slate-700">पंजियों की कुल संख्या: ${st.total}</p>
+          <button type="button" onclick="openAddRegModal(${idx})" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">➕ इस विद्यालय में नई पंजी जोड़ें</button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs sm:text-sm bg-slate-50 p-4 rounded-2xl border border-slate-200 mb-4">
+          <div><b>प्रकार:</b> ${esc(s.type)}</div>
+          <div><b>CRC:</b> ${esc(s.crc)}</div>
+          <div><b>CRC UDISE:</b> <span class="font-mono">${esc(s.crcUdise)}</span></div>
+          <div><b>प्रखंड:</b> ${esc(s.block)}</div>
+          <div><b>जिला:</b> ${esc(s.district)}</div>
+          <div><b>प्रगति:</b> <span class="font-bold text-indigo-700">${st.done}/${st.total} (${st.pct}%)</span></div>
+        </div>
+        <table class="grid-table text-xs sm:text-sm">
+          <thead>
+            <tr>
+              <th>क्र.</th>
+              <th>पंजी का नाम</th>
+              <th>श्रेणी</th>
+              <th>स्थिति</th>
+              <th>फॉर्मेट</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${st.list.map((r, i) => {
+              const info = s.registers[r] || { completed: false, status: "pending" };
+              const done = !!info.completed;
+              const isRej = info.status === "rejected";
+              const isVer = info.status === "verified";
+              return `
+                <tr>
+                  <td class="text-center font-bold">${i + 1}</td>
+                  <td class="font-bold text-slate-800">${esc(r)}</td>
+                  <td>${esc(REGISTER_CATEGORIES[r] || "अन्य")}</td>
+                  <td class="text-center font-bold ${isRej?'text-rose-700':isVer?'text-emerald-700':done?'text-blue-700':'text-amber-700'}">
+                    ${isRej?'❌ रिजेक्ट':isVer?'✅ सत्यापित':done?'✓ पूर्ण':'⏳ लंबित'}
+                  </td>
+                  <td class="text-center">
+                    <button type="button" onclick="openFormatModal(${idx}, '${esc(r).replace(/'/g,"\\'")}')" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">📝 फॉर्मेट</button>
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+      openModal("detailModal");
+    }
+
+    function openEditModal(idx) {
+      const s = state.schools[idx];
+      if (!s) return;
+      document.getElementById("editSchoolIdx").value = idx;
+      document.getElementById("editName").value = s.name;
+      document.getElementById("editUdise").value = s.udise;
+      document.getElementById("editType").value = s.type;
+      document.getElementById("editCrc").value = s.crc;
+      document.getElementById("editCrcUdise").value = s.crcUdise;
+      const distSel = document.getElementById("editDistrict");
+      distSel.innerHTML = BIHAR_DISTRICTS.map(d => `<option value="${esc(d.name)}" ${d.name===s.district?'selected':''}>${esc(distLabel(d))}</option>`).join("");
+      populateEditBlocks(s.block);
+      openModal("editModal");
+    }
+
+    function populateEditBlocks(selectedBlock) {
+      const distName = document.getElementById("editDistrict").value;
+      const distObj = getDistrictObj(distName);
+      const bSel = document.getElementById("editBlock");
+      bSel.innerHTML = distObj.blocks.map(b => `<option value="${esc(b)}" ${b===selectedBlock?'selected':''}>${esc(blockLabel(b))}</option>`).join("");
+    }
+
+    function saveGlobalEdit(e) {
+      e.preventDefault();
+      const idx = Number(document.getElementById("editSchoolIdx").value);
+      const s = state.schools[idx];
+      if (!s) return;
+      s.name = document.getElementById("editName").value.trim();
+      s.udise = document.getElementById("editUdise").value.trim();
+      s.type = document.getElementById("editType").value;
+      s.crc = document.getElementById("editCrc").value.trim();
+      s.crcUdise = document.getElementById("editCrcUdise").value.trim();
+      s.district = document.getElementById("editDistrict").value;
+      s.block = document.getElementById("editBlock").value;
+      ensureSchoolRegisters(s);
+      saveState();
+      closeModal("editModal");
+      showToast("विवरण सभी अनुभागों में अपडेट हो गया", "success");
+      renderApp();
+    }
+
+    function printCurrentDetail() {
+      const idx = state.currentDetailIdx;
+      const s = state.schools[idx];
+      if (!s) return;
+      const st = getRegStats(s);
+      const pa = document.getElementById("printArea");
+      pa.innerHTML = `
+        <div style="text-align:center; margin-bottom:14px;">
+          <h2 style="margin:0; font-size:20px;">विद्यालय पंजी प्रबंधन पोर्टल</h2>
+          <p style="margin:2px 0 0; font-size:13px; color:#475569;">शिक्षा विभाग, बिहार सरकार</p>
+        </div>
+        <p style="font-size:12px; margin-bottom:10px;">
+          <b>विद्यालय:</b> ${esc(s.name)} (${esc(s.udise)}) | <b>प्रकार:</b> ${esc(s.type)} |
+          <b>CRC:</b> ${esc(s.crc)} | <b>प्रखंड:</b> ${esc(s.block)} | <b>जिला:</b> ${esc(s.district)} |
+          <b>प्रगति:</b> ${st.done}/${st.total} (${st.pct}%)
+        </p>
+        <table>
+          <thead><tr><th>क्र.</th><th>पंजी का नाम</th><th>श्रेणी</th><th>स्थिति</th></tr></thead>
+          <tbody>
+            ${st.list.map((r, i) => `
+              <tr>
+                <td style="text-align:center;">${i + 1}</td>
+                <td>${esc(r)}</td>
+                <td>${esc(REGISTER_CATEGORIES[r] || "अन्य")}</td>
+                <td style="text-align:center;">${s.registers[r]?.completed ? "पूर्ण" : "लंबित"}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+      pa.classList.remove("hidden");
+      window.print();
+      pa.classList.add("hidden");
+    }
+
+    function printAdminTable() {
+      const pa = document.getElementById("printArea");
+      pa.innerHTML = `
+        <div style="text-align:center; margin-bottom:14px;">
+          <h2 style="margin:0; font-size:20px;">विद्यालय पंजी प्रबंधन पोर्टल</h2>
+          <p style="margin:2px 0 0; font-size:13px; color:#475569;">शिक्षा विभाग, बिहार सरकार</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>क्रम संख्या</th><th>जिला</th><th>प्रखंड</th><th>CRC का नाम</th>
+              <th>CRC UDISE कोड</th><th>स्कूल का नाम</th><th>स्कूल UDISE कोड</th>
+              <th>विद्यालय का प्रकार</th><th>प्रगति</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.schools.map((s, i) => {
+              const st = getRegStats(s);
+              return `
+                <tr>
+                  <td style="text-align:center;">${i + 1}</td>
+                  <td>${esc(s.district)}</td>
+                  <td>${esc(s.block)}</td>
+                  <td>${esc(s.crc)}</td>
+                  <td>${esc(s.crcUdise)}</td>
+                  <td>${esc(s.name)}</td>
+                  <td>${esc(s.udise)}</td>
+                  <td style="text-align:center;">${esc(s.type)}</td>
+                  <td style="text-align:center;">${st.done}/${st.total} (${st.pct}%)</td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+      pa.classList.remove("hidden");
+      window.print();
+      pa.classList.add("hidden");
+    }
+
+    function openAddRegModal(preselectIdx = null) {
+      const sel = document.getElementById("addRegSchoolSelect");
+      if (!sel) return;
+      let scoped = state.schools;
+      if (state.activeTab === "school" && state.session.schoolUdise) {
+        scoped = state.schools.filter(s => s.udise === state.session.schoolUdise);
+      } else if (state.activeTab === "crc" && state.session.crcMode === "single") {
+        scoped = state.schools.filter(s => s.crcUdise === state.session.crcUdise);
+      } else if (state.activeTab === "block" && state.session.blockName) {
+        scoped = state.schools.filter(s => s.district === state.session.blockDistrict && s.block === state.session.blockName);
+      } else if (state.activeTab === "district" && state.session.districtName) {
+        scoped = state.schools.filter(s => s.district === state.session.districtName);
+      }
+      if (!scoped.length) return showToast("पहले विद्यालय उपलब्ध होना चाहिए", "warn");
+      sel.innerHTML = scoped.map(s => {
+        const gIdx = state.schools.indexOf(s);
+        return `<option value="${gIdx}" ${preselectIdx === gIdx ? 'selected' : ''}>${esc(s.name)} (${esc(s.udise)})</option>`;
+      }).join("");
+      document.getElementById("addRegNameInput").value = "";
+      openModal("addRegModal");
+    }
+
+    function saveNewRegister(e) {
+      e.preventDefault();
+      const idx = Number(document.getElementById("addRegSchoolSelect").value);
+      const regName = document.getElementById("addRegNameInput").value.trim();
+      const category = document.getElementById("addRegCategorySelect").value;
+      const school = state.schools[idx];
+      if (!school || !regName) return;
+      if (!Array.isArray(school.customRegisters)) school.customRegisters = [];
+      if (!school.customRegisters.includes(regName)) school.customRegisters.push(regName);
+      if (!school.registers) school.registers = {};
+      if (!school.registers[regName]) school.registers[regName] = { completed: false, updatedAt: new Date().toLocaleDateString("hi-IN") };
+      REGISTER_CATEGORIES[regName] = category;
+      saveState();
+      closeModal("addRegModal");
+      showToast(`"${regName}" पंजी सफलतापूर्वक जोड़ी गई`, "success");
+      const dm = document.getElementById("detailModal");
+      if (dm && !dm.classList.contains("hidden") && state.currentDetailIdx === idx) {
+        openDetailModal(idx);
+      }
+      renderApp();
+    }
+
+    // ====================================================
+    // 10. प्रारंभ (Initialization)
+    // ====================================================
+    function initPortal() {
+      try {
+        checkUrlCloudParam();
+        loadState();
+        renderApp();
+
+        if (localStorage.getItem(CLOUD_URL_KEY)) {
+          updateSyncStatusUI("syncing");
+          pullFromCloud(false);
+          startCloudAutoSync();
+        } else {
+          updateSyncStatusUI("local");
+        }
+
+        if (syncChannel) {
+          syncChannel.onmessage = (ev) => {
+            if (ev.data && ev.data.type === "STATE_UPDATED") {
+              isSyncingFromRemote = true;
+              loadState();
+              renderApp();
+              isSyncingFromRemote = false;
+            }
+          };
+        }
+        window.addEventListener("storage", (ev) => {
+          if (ev.key === STORAGE_KEY) {
+            isSyncingFromRemote = true;
+            loadState();
+            renderApp();
+            isSyncingFromRemote = false;
+          }
+        });
+      } catch (e) {
+        console.error("Portal initialization error:", e);
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initPortal);
+    } else {
+      initPortal();
+    }
+  </script>
+</body>
+</html>
